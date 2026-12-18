@@ -1,0 +1,11 @@
+{% extends "base_publica.html" %}
+{% block title %}Cambiar contraseña · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Cambiar contraseña" migas=None %}{% endblock %}
+{% block content %}
+{% include "cuenta/_cuenta_menu.html" %}
+<form method="post" class="formulario angosto">{% csrf_token %}
+  {% for field in form %}<div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+    {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endfor %}
+  <button class="btn" type="submit">Guardar contraseña</button>
+</form>
+{% endblock %}

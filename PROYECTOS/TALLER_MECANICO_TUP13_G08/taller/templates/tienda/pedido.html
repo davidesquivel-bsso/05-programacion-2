@@ -1,0 +1,52 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}Pedido {{ pedido.codigo }} · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Tu pedido" migas=None %}{% endblock %}
+{% block content %}
+<p class="gris">Código del pedido</p>
+<h1 class="codigo grande">{{ pedido.codigo }}</h1>
+<p class="sub">Hecho el {{ pedido.creado|date:"d/m/Y" }} · <span class="badge ped-{{ pedido.estado }}">{{ pedido.estado_texto }}</span></p>
+
+{% if pedido.estado == 'pendiente' %}
+  {% if pedido.metodo_pago == 'transferencia' %}
+  <div class="destacado">
+    <b>Para confirmar tu pedido, transferí {{ pedido.total|dinero }}.</b>
+    {% if datos_transferencia %}<p>{{ datos_transferencia|linebreaksbr }}</p>{% endif %}
+    <p class="nota">Poné el código {{ pedido.codigo }} como referencia. Después subí el comprobante acá abajo. Los productos quedan reservados unos días.</p>
+  </div>
+  {% if pedido.acepta_comprobante %}
+  <section class="comprobante" aria-labelledby="t-comprobante">
+    <h2 id="t-comprobante">Subí tu comprobante</h2>
+    {% if pedido.comprobante %}<p class="destacado ok">Recibimos tu comprobante el {{ pedido.comprobante_en|date:"d/m/Y H:i" }}. Lo estamos revisando. Si te equivocaste, podés subir otro.</p>{% endif %}
+    <form method="post" enctype="multipart/form-data" action="{% url 'pedido_comprobante' pedido.codigo %}">{% csrf_token %}
+      {% if form_comprobante.errors %}<p class="error" role="alert">{{ form_comprobante.comprobante.errors.0 }}</p>{% endif %}
+      <label for="{{ form_comprobante.comprobante.id_for_label }}">Foto, captura o PDF de la transferencia</label>
+      <input type="file" name="comprobante" id="{{ form_comprobante.comprobante.id_for_label }}" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" required>
+      <p class="nota">JPG, PNG, WebP o PDF de hasta 5 MB.</p>
+      <button class="btn" type="submit">{% if pedido.comprobante %}Reemplazar comprobante{% else %}Enviar comprobante{% endif %}</button>
+    </form>
+  </section>
+  {% endif %}
+  {% else %}
+  <p class="destacado">Tus productos están reservados. Pagás {{ pedido.total|dinero }} cuando los retirás en el taller.</p>
+  {% endif %}
+{% elif pedido.estado == 'pagado' %}<p class="destacado ok">Recibimos tu pago. Estamos preparando tu pedido.</p>
+{% elif pedido.estado == 'listo' %}<p class="destacado ok">{% if pedido.entrega == 'retiro' %}Tu pedido está listo. Pasá a retirarlo en el horario de atención.{% else %}Tu pedido salió hacia tu domicilio.{% endif %}</p>
+{% elif pedido.estado == 'entregado' %}<p class="destacado ok">Pedido entregado. ¡Gracias por tu compra!</p>
+{% else %}<p class="destacado">Este pedido fue cancelado. Si tenés dudas, escribinos.</p>{% endif %}
+
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Producto</th><th scope="col" class="der">Cant.</th><th scope="col" class="der">Subtotal</th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.descripcion }}</td><td class="der">{{ i.cantidad }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>{% endfor %}
+    {% if pedido.costo_envio %}<tr><td>Envío a domicilio</td><td></td><td class="der">{{ pedido.costo_envio|dinero }}</td></tr>{% endif %}</tbody>
+  <tfoot><tr><th colspan="2" class="der">Total</th><th class="der">{{ pedido.total|dinero }}</th></tr></tfoot>
+</table></div>
+
+<dl class="ficha">
+  <div><dt>Entrega</dt><dd>{{ pedido.get_entrega_display }}</dd></div>
+  <div><dt>Forma de pago</dt><dd>{{ pedido.get_metodo_pago_display }}</dd></div>
+  {% if pedido.entrega == 'retiro' and TALLER_DIRECCION %}<div><dt>Retiralo en</dt><dd>{{ TALLER_DIRECCION }}</dd></div>{% endif %}
+</dl>
+<p class="nota">Guardá este código para consultar tu pedido cuando quieras, sin necesidad de cuenta.</p>
+<p><a class="btn contorno" href="{% url 'tienda' %}">Volver a la tienda</a></p>
+{% endblock %}

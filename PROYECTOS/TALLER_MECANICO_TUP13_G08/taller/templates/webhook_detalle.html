@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ h.nombre }}{% endblock %}
+{% block content %}
+<header class="cabecera"><div><h1>{{ h.nombre }} {% if h.activo %}<span class="badge e-finalizado">Activo</span>{% else %}<span class="badge e-cancelado">Pausado</span>{% endif %}</h1>
+  <p class="sub">{{ h.url }}</p></div><a class="btn sec" href="{% url 'api_panel' %}">Volver</a></header>
+<dl class="ficha">
+  <div><dt>Secreto para verificar la firma</dt><dd><code style="user-select:all">{{ h.secreto }}</code></dd></div>
+  <div><dt>Eventos</dt><dd>{% if h.eventos %}{{ h.eventos|join:", " }}{% else %}Todos{% endif %}</dd></div>
+</dl>
+<div class="botonera">
+  <form method="post" action="{% url 'webhook_accion' h.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="probar"><button class="btn" type="submit">Enviar prueba</button></form>
+  <form method="post" action="{% url 'webhook_accion' h.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="activar"><button class="btn sec" type="submit">{% if h.activo %}Pausar{% else %}Activar{% endif %}</button></form>
+  <form method="post" action="{% url 'webhook_accion' h.pk %}" onsubmit="return confirm('¿Eliminar este aviso y su historial?')">{% csrf_token %}<input type="hidden" name="accion" value="eliminar"><button class="btn peligro" type="submit">Eliminar</button></form>
+</div>
+<h2>Últimas entregas</h2>
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Fecha</th><th scope="col">Evento</th><th scope="col">Resultado</th><th scope="col">Intentos</th><th scope="col"></th></tr></thead>
+  <tbody>{% for e in entregas %}<tr>
+    <td>{{ e.creada|date:"d/m/Y H:i:s" }}</td><td>{{ e.evento }}</td>
+    <td>{% if e.estado == 'ok' %}<span class="badge e-finalizado">Entregado ({{ e.codigo_http }})</span>{% elif e.estado == 'fallo' %}<span class="badge e-cancelado">Falló</span> {{ e.error }}{% else %}Enviando…{% endif %}</td>
+    <td>{{ e.intentos }}</td>
+    <td>{% if e.estado == 'fallo' %}<form method="post" action="{% url 'entrega_reenviar' e.pk %}">{% csrf_token %}<button class="btn chico sec" type="submit">Reenviar</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5" class="vacio">Todavía no se envió nada.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

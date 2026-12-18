@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Respaldos{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Respaldos</h1>
+  <form method="post" action="{% url 'respaldo_crear' %}">{% csrf_token %}<button class="btn" type="submit">Hacer un respaldo ahora</button></form></header>
+
+{% if aviso %}<p class="alerta" role="alert">{{ aviso }}</p>{% else %}<p class="destacado ok">Todo en orden: el último respaldo es de hace {% if horas < 1 %}menos de una hora{% elif horas < 48 %}{{ horas }} horas{% else %}{{ horas }} horas{% endif %}.</p>{% endif %}
+
+<p class="nota">Cada respaldo es un archivo .zip con la <b>base de datos completa</b> (clientes, órdenes, stock, pagos), las <b>fotos de productos</b> y los <b>comprobantes</b> de transferencia. Se verifica apenas se hace.
+  {% if auto %}El sistema hace uno solo cada {{ cada }} horas mientras se use.{% else %}El respaldo automático interno está apagado; usá una tarea programada (ver README).{% endif %}</p>
+<dl class="ficha">
+  <div><dt>Carpeta de respaldos</dt><dd>{{ carpeta }}</dd></div>
+  <div><dt>Segunda copia</dt><dd>{% if copia %}{{ copia }}{% if estado.copia_error %} <span class="badge ped-cancelado">con problemas</span>{% endif %}{% else %}No configurada{% endif %}</dd></div>
+  <div><dt>Se conservan</dt><dd>Los últimos {{ diarios }}, uno por semana ({{ semanales }}) y uno por mes ({{ mensuales }})</dd></div>
+</dl>
+{% if estado.copia_error %}<p class="alerta" role="alert">{{ estado.copia_error }}</p>{% endif %}
+{% if not copia %}<p class="nota"><b>Recomendación:</b> si el respaldo queda en el mismo disco que el sistema y el disco se rompe, se pierden los dos. Configurá una segunda copia (<code>RESPALDOS_COPIA_DIR</code>) en un disco externo o en una carpeta sincronizada.</p>{% endif %}
+
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Fecha</th><th scope="col">Archivo</th><th scope="col" class="der">Tamaño</th><th scope="col"></th></tr></thead>
+  <tbody>{% for r in respaldos %}<tr>
+    <td>{{ r.fecha|date:"d/m/Y H:i" }}</td>
+    <td>{{ r.nombre }}{% if r.antes_de_restaurar %} <span class="badge e-repuestos">antes de restaurar</span>{% endif %}</td>
+    <td class="der">{{ r.tamano|filesizeformat }}</td>
+    <td><a class="btn chico sec" href="{% url 'respaldo_descargar' r.nombre %}">Descargar</a></td></tr>
+    {% empty %}<tr><td colspan="4" class="vacio">Todavía no hay respaldos.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="nota">Los respaldos contienen datos personales de tus clientes: guardalos en un lugar seguro y no los compartas. No incluyen el archivo <code>.env</code> (contraseñas y claves): guardalo aparte.
+  Para volver a un respaldo, cerrá el sistema y usá <code>python manage.py restaurar</code> (ver README).</p>
+{% endblock %}

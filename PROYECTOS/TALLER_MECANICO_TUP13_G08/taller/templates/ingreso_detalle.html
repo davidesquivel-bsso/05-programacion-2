@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}Ingreso del {{ ingreso.fecha|date:"d/m/Y" }}{% endblock %}
+{% block content %}
+<header class="cabecera"><div><h1>Ingreso del {{ ingreso.fecha|date:"d/m/Y" }}</h1>
+  <p class="sub">{{ ingreso.get_origen_display }}{% if ingreso.usuario %} · cargado por {{ ingreso.usuario.get_full_name|default:ingreso.usuario.username }}{% endif %}</p></div>
+  <a class="btn sec" href="{% url 'ingreso_lista' %}">Volver al historial</a></header>
+<dl class="ficha">
+  <div><dt>Proveedor</dt><dd>{{ ingreso.proveedor|default:"—" }}</dd></div>
+  <div><dt>Remito o factura</dt><dd>{{ ingreso.remito|default:"—" }}</dd></div>
+  <div><dt>Unidades</dt><dd>{{ ingreso.unidades }}</dd></div>
+  <div><dt>Costo total</dt><dd>{{ ingreso.total|dinero }}</dd></div>
+</dl>
+{% if ingreso.notas %}<p class="destacado">{{ ingreso.notas }}</p>{% endif %}
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Producto</th><th scope="col" class="der">Cantidad</th><th scope="col" class="der">Costo unitario</th><th scope="col" class="der">Subtotal</th></tr></thead>
+  <tbody>{% for i in ingreso.items.all %}<tr><td><a href="{% url 'repuesto_editar' i.repuesto.pk %}">{{ i.repuesto.nombre }}</a> <span class="patente">{{ i.repuesto.codigo }}</span></td>
+    <td class="der">{{ i.cantidad }}</td><td class="der">{{ i.costo_unitario|dinero }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><th colspan="3" class="der">Total</th><th class="der">{{ ingreso.total|dinero }}</th></tr></tfoot>
+</table></div>
+{% endblock %}

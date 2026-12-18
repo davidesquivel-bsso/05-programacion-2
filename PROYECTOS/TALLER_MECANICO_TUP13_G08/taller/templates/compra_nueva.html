@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Nueva orden de compra{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Nueva orden de compra</h1><a class="btn sec" href="{% url 'compra_lista' %}">Volver</a></header>
+{% if proveedores %}
+<form method="post" class="formulario">{% csrf_token %}
+  <div class="campo"><label for="proveedor">¿A qué proveedor le pedís?</label>
+    <select name="proveedor" id="proveedor" required><option value="">— elegí —</option>{% for p in proveedores %}<option value="{{ p.pk }}">{{ p.nombre }}</option>{% endfor %}</select></div>
+  <div class="botonera"><button class="btn" type="submit">Continuar</button><a class="btn sec" href="{% url 'proveedor_crear' %}">Cargar un proveedor nuevo</a></div>
+</form>
+{% else %}<p class="vacio">Todavía no cargaste proveedores. <a href="{% url 'proveedor_crear' %}">Cargá el primero</a>.</p>{% endif %}
+{% endblock %}

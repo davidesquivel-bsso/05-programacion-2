@@ -1,0 +1,31 @@
+{% extends "base_publica.html" %}
+{% block title %}Nosotros · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Nosotros" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido">
+  <section class="seccion">
+    <div class="contenedor">
+      <p class="sobretitulo">Conocenos</p>
+      <h2 class="grande ancho-max">Un taller que trabaja con <span class="amarillo">transparencia</span> y deja todo registrado</h2>
+      <div class="dos-bloques">
+        <p class="suave">Somos un taller mecánico dedicado al mantenimiento y la reparación de vehículos. Nos enfocamos en explicar cada falla, presupuestar antes de trabajar y mantener informado al cliente en cada etapa.</p>
+        <ol class="lista-valores">
+          <li><span class="chip">01</span><div><h3>Primero el diagnóstico</h3><p>Entendemos el problema antes de proponerte una reparación.</p></div></li>
+          <li><span class="chip">02</span><div><h3>Vos decidís</h3><p>Recibís el presupuesto y nada se hace sin tu aprobación.</p></div></li>
+          <li><span class="chip">03</span><div><h3>Siempre informado</h3><p>Consultás la fase de tu vehículo online y te avisamos por WhatsApp.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <section class="seccion panel-oscuro">
+    <div class="contenedor">
+      <p class="sobretitulo">Por qué elegirnos</p>
+      <h2 class="grande">Cuidado y precisión para tu vehículo</h2>
+      <div class="grilla-razones">
+        {% for titulo, texto in razones %}<article><span class="amarillo">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ titulo }}</h3><p>{{ texto }}</p></article>{% endfor %}
+      </div>
+    </div>
+  </section>
+  <section class="cta-banda"><div class="contenedor"><h2 class="grande">Contanos qué necesita tu auto</h2><a class="btn" href="{% url 'pedir_turno' %}">Pedir turno</a></div></section>
+</main>
+{% endblock %}

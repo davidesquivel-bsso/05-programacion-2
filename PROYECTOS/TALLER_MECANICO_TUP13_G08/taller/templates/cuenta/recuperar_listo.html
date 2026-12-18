@@ -1,0 +1,7 @@
+{% extends "base_publica.html" %}
+{% block title %}Contraseña cambiada · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="¡Listo!" migas=None %}{% endblock %}
+{% block content %}
+<div class="formulario angosto"><p>Cambiaste tu contraseña. Ya podés ingresar con la nueva.</p>
+  <a class="btn" href="{% url 'cuenta_login' %}">Ingresar</a></div>
+{% endblock %}

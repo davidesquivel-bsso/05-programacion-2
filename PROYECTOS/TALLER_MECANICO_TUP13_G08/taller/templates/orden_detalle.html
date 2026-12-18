@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}Orden {{ orden.codigo }}{% endblock %}
+{% block content %}
+<header class="cabecera">
+  <div>
+    <h1 class="codigo">{{ orden.codigo }}</h1>
+    <p class="sub"><a href="{{ orden.vehiculo.get_absolute_url }}">{{ orden.vehiculo }}</a> · <a href="{{ orden.vehiculo.cliente.get_absolute_url }}">{{ orden.vehiculo.cliente.nombre_completo }}</a> · {{ orden.vehiculo.cliente.telefono }}</p>
+  </div>
+  <div class="botonera">
+    <a class="btn sec" href="{% url 'orden_imprimir' orden.pk %}" target="_blank" rel="noopener">Imprimir comprobante</a>
+    <a class="btn sec" href="{% url 'orden_pdf' orden.pk %}" target="_blank" rel="noopener">PDF del presupuesto</a>
+    {% if es_gestion %}<a class="btn sec" href="{% url 'facturar' 'orden' orden.pk %}">Facturar</a>
+    <a class="btn sec" href="{% url 'orden_editar' orden.pk %}">Editar</a>{% endif %}
+  </div>
+</header>
+
+{% include "_fases.html" %}
+
+<p class="enlace-publico">Link de seguimiento para el cliente: <a href="{% url 'seguimiento_detalle' orden.codigo %}" target="_blank" rel="noopener">{{ orden.url_publica }}</a></p>
+
+<div class="dos-col ancha-izq">
+<div>
+  <section>
+    <h2>Problema informado</h2>
+    <p>{{ orden.problema }}</p>
+    <dl class="ficha">
+      <div><dt>Ingreso</dt><dd>{{ orden.fecha_ingreso|date:"d/m/Y H:i" }} · {{ orden.kilometraje_ingreso }} km</dd></div>
+      <div><dt>Entrega estimada</dt><dd>{{ orden.fecha_estimada|date:"d/m/Y"|default:"Sin definir" }}</dd></div>
+      <div><dt>Mecánico</dt><dd>{% if orden.mecanico %}{{ orden.mecanico.get_full_name|default:orden.mecanico.username }}{% else %}Sin asignar{% endif %}</dd></div>
+    </dl>
+    {% if orden.observaciones_internas %}<p class="nota"><b>Notas internas:</b> {{ orden.observaciones_internas }}</p>{% endif %}
+  </section>
+
+  <section>
+    <h2>Detalle de trabajos y repuestos</h2>
+    {% if items %}
+    <div class="tabla-wrap"><table class="tabla">
+      <thead><tr><th>Concepto</th><th class="der">Cant.</th><th class="der">Precio</th><th class="der">Subtotal</th><th></th></tr></thead>
+      <tbody>
+      {% for i in items %}<tr><td>{{ i.descripcion }}{% if i.repuesto %} <small class="gris">repuesto</small>{% endif %}</td><td class="der">{{ i.cantidad|floatformat:"-2" }}</td><td class="der">{{ i.precio_unitario|dinero }}</td><td class="der">{{ i.subtotal|dinero }}</td>
+        <td class="der">{% if editable %}<form method="post" action="{% url 'orden_item_quitar' orden.pk i.pk %}">{% csrf_token %}<button class="btn chico sec" type="submit" aria-label="Quitar {{ i.descripcion }}">Quitar</button></form>{% endif %}</td></tr>{% endfor %}
+      </tbody>
+      <tfoot><tr><th colspan="3" class="der">Total</th><th class="der">{{ orden.total|dinero }}</th><th></th></tr></tfoot>
+    </table></div>
+    {% else %}<p class="vacio">Todavía no se cargó ningún trabajo ni repuesto.</p>{% endif %}
+
+    {% if editable %}
+    <form method="post" action="{% url 'orden_item_agregar' orden.pk %}" class="formulario en-linea" id="form-item">{% csrf_token %}
+      <h3>Agregar al detalle</h3>
+      {% for e in item_form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+      {% for field in item_form %}<div class="campo" data-campo="{{ field.name }}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endfor %}
+      <div class="botonera"><button class="btn" type="submit">Agregar</button></div>
+    </form>
+    <script>
+      (function () {
+        var tipo = document.getElementById('id_tipo');
+        function ajustar() {
+          var t = tipo.value;
+          document.querySelector('[data-campo=servicio]').hidden = t !== 'servicio';
+          document.querySelector('[data-campo=repuesto]').hidden = t !== 'repuesto';
+          document.querySelector('[data-campo=descripcion]').hidden = t === 'servicio' || t === 'repuesto';
+        }
+        tipo.addEventListener('change', ajustar); ajustar();
+      })();
+    </script>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Presupuesto</h2>
+    <p>Estado: <span class="badge p-{{ orden.presupuesto_estado }}">{{ orden.get_presupuesto_estado_display }}</span>
+      {% if orden.presupuesto_enviado %}<small class="gris">enviado el {{ orden.presupuesto_enviado|date:"d/m/Y H:i" }}</small>{% endif %}
+      {% if orden.presupuesto_respondido %}<small class="gris">respondido el {{ orden.presupuesto_respondido|date:"d/m/Y H:i" }}</small>{% endif %}</p>
+    {% if orden.presupuesto_estado == 'ninguno' and editable %}
+      <form method="post" action="{% url 'orden_presupuesto' orden.pk %}" class="formulario en-linea">{% csrf_token %}
+        <input type="hidden" name="accion" value="enviar">
+        {% for field in presupuesto_form %}<div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+        <div class="botonera"><button class="btn" type="submit">Enviar presupuesto al cliente</button></div>
+      </form>
+      <p class="nota">Con presupuesto enviado y sin aprobar, la orden no puede pasar a «En reparación». Si no hace falta presupuesto, podés avanzar directo.</p>
+    {% elif orden.presupuesto_estado == 'pendiente' %}
+      <p>El cliente puede aprobarlo desde el link de seguimiento, o podés registrar su respuesta si te avisó por otro medio.</p>
+      {% if es_gestion %}<div class="botonera">
+        <form method="post" action="{% url 'orden_presupuesto' orden.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="aprobar"><button class="btn" type="submit">El cliente aprobó</button></form>
+        <form method="post" action="{% url 'orden_presupuesto' orden.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="rechazar"><button class="btn sec" type="submit">El cliente rechazó</button></form>
+      </div>{% endif %}
+    {% elif orden.presupuesto_estado == 'rechazado' and es_gestion %}
+      <form method="post" action="{% url 'orden_presupuesto' orden.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="reabrir"><button class="btn sec" type="submit">Reabrir para modificarlo</button></form>
+    {% endif %}
+  </section>
+</div>
+
+<div>
+  <section>
+    <h2>Cambiar de fase</h2>
+    <form method="post" action="{% url 'orden_estado' orden.pk %}" class="formulario en-linea">{% csrf_token %}
+      {% for field in estado_form %}
+      {% if field.field.widget.input_type == 'checkbox' %}<div class="campo check">{{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+      {% else %}<div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endif %}
+      {% endfor %}
+      <div class="botonera"><button class="btn" type="submit">Guardar fase</button></div>
+    </form>
+    <h3>Historial</h3>
+    <ul class="historial">
+      {% for c in cambios %}<li><span class="badge e-{{ c.estado }}">{{ c.get_estado_display }}</span> <small class="gris">{{ c.fecha|date:"d/m/Y H:i" }}{% if c.usuario %} · {{ c.usuario.get_full_name|default:c.usuario.username }}{% endif %}</small>{% if c.comentario %}<br>{{ c.comentario }}{% endif %}</li>{% endfor %}
+    </ul>
+  </section>
+
+  {% if es_gestion %}
+  <section>
+    <h2>Pagos</h2>
+    <dl class="cifras chica">
+      <div><dt>Total</dt><dd>{{ orden.total|dinero }}</dd></div>
+      <div><dt>Pagado</dt><dd>{{ orden.total_pagado|dinero }}</dd></div>
+      <div><dt>Saldo</dt><dd>{{ orden.saldo|dinero }}</dd></div>
+    </dl>
+    {% if pagos %}<ul class="historial">{% for p in pagos %}<li><b>{{ p.monto|dinero }}</b> {{ p.get_concepto_display|lower }}, {{ p.get_metodo_display|lower }} <small class="gris">{{ p.fecha|date:"d/m/Y H:i" }}{% if p.nota %} · {{ p.nota }}{% endif %}</small></li>{% endfor %}</ul>{% endif %}
+    <form method="post" action="{% url 'orden_pago_agregar' orden.pk %}" class="formulario en-linea">{% csrf_token %}
+      <h3>Registrar un pago</h3>
+      {% for e in pago_form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+      {% for field in pago_form %}<div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endfor %}
+      <div class="botonera"><button class="btn" type="submit">Registrar pago</button></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

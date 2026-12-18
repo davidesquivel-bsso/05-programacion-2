@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Estado de ARCA{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Conexión con ARCA</h1><a class="btn sec" href="{% url 'factura_lista' %}">Volver a facturas</a></header>
+<dl class="ficha">
+  <div><dt>Entorno</dt><dd>{{ entorno }}</dd></div><div><dt>CUIT</dt><dd>{{ cuit|default:"—" }}</dd></div>
+  <div><dt>Punto de venta</dt><dd>{{ punto_venta }}</dd></div><div><dt>Condición</dt><dd>{{ condicion }}</dd></div>
+</dl>
+{% if entorno == 'simulado' %}<p class="alerta">Estás en modo simulación: no hay conexión con ARCA. Cambiá <code>ARCA_ENTORNO</code> en el archivo <code>.env</code> cuando tengas el certificado.</p>{% endif %}
+{% if problemas %}<div class="alerta"><ul>{% for p in problemas %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+{% if error %}<div class="alerta"><strong>Error:</strong> {{ error }}</div>{% endif %}
+{% if ok %}<p class="exito">Conexión correcta. Servidores: app {{ servidores.app }}, base {{ servidores.db }}, autenticación {{ servidores.auth }}. Último comprobante autorizado: {{ ultimo }}.</p>{% endif %}
+{% if entorno != 'simulado' and not problemas %}<form method="post">{% csrf_token %}<button class="btn" type="submit">Probar conexión</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<header class="cabecera">
+  <h1>{{ titulo }}</h1>
+  <div class="botonera">
+    {% for b in extra.botones %}<a class="btn {% if not forloop.first or nuevo %}sec{% endif %}" href="{% url b.0 %}">{{ b.1 }}</a>{% endfor %}
+    {% if nuevo %}<a class="btn" href="{% url nuevo.0 %}">{{ nuevo.1 }}</a>{% endif %}
+  </div>
+</header>
+<div class="herramientas">
+  {% if buscar %}
+  <form method="get" class="busqueda">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar" aria-label="Buscar">
+    {% if extra.estado_actual %}<input type="hidden" name="estado" value="{{ extra.estado_actual }}">{% endif %}
+    <button class="btn sec" type="submit">Buscar</button>
+  </form>
+  {% endif %}
+  {% if extra.estados %}
+  <nav class="filtros" aria-label="Filtrar por fase">
+    <a class="{% if not extra.estado_actual %}activo{% endif %}" href="?">Todas</a>
+    {% for valor, etiqueta in extra.estados %}<a class="{% if extra.estado_actual == valor %}activo{% endif %}" href="?estado={{ valor }}">{{ etiqueta }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+  {% if extra.total_texto is not None %}<p class="nota"><strong>Total de lo que ves: {{ extra.total_texto|dinero }}</strong></p>{% endif %}
+  {% if extra.enlace %}<a class="enlace" href="{% url extra.enlace.0 %}{{ extra.enlace.2 }}">{{ extra.enlace.1 }}</a>{% endif %}
+</div>
+{% if filas %}
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr>{% for c in columnas %}<th scope="col">{{ c }}</th>{% endfor %}{% if con_acciones %}<th scope="col"><span class="oculto">Acciones</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for f in filas %}
+  <tr>
+    {% for c in f.celdas %}<td>
+      {% if c.badge %}<span class="badge {{ c.badge }}">{{ c.texto }}</span>
+      {% elif c.dinero is not None %}{{ c.dinero|dinero }}
+      {% elif forloop.first and f.url %}<a href="{{ f.url }}">{{ c }}</a>
+      {% else %}{{ c }}{% endif %}
+    </td>{% endfor %}
+    {% if con_acciones %}<td class="acciones">
+      {% for a in f.acciones %}<form method="post" action="{% url 'turno_accion' f.turno.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="{{ a.0 }}"><button class="btn chico sec" type="submit">{{ a.1 }}</button></form>{% endfor %}
+    </td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="vacio">No hay registros todavía.{% if nuevo %} Usá «{{ nuevo.1 }}» para cargar el primero.{% endif %}</p>
+{% endif %}
+{% endblock %}

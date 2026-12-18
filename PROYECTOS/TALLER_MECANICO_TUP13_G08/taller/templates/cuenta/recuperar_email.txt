@@ -1,0 +1,9 @@
+{% autoescape off %}Hola,
+
+Recibimos un pedido para elegir una contraseña nueva en {{ taller }}.
+Para hacerlo, entrá a este enlace (dura 2 horas):
+
+{{ sitio }}{% url 'recuperar_confirmar' uidb64=uid token=token %}
+
+Si no lo pediste vos, ignorá este mensaje: tu contraseña no cambia.
+{% endautoescape %}

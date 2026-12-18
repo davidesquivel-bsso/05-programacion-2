@@ -1,0 +1,39 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}{{ v.marca }} {{ v.modelo }} · Historial · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Historial del vehículo" migas=None %}{% endblock %}
+{% block content %}
+{% include "cuenta/_cuenta_menu.html" %}
+<p class="gris"><a href="{% url 'cuenta_inicio' %}">← Volver a mi cuenta</a></p>
+<h1>{{ v.marca }} {{ v.modelo }}{% if v.anio %} {{ v.anio }}{% endif %}</h1>
+<p class="sub">Patente {{ v.patente }} · {{ v.kilometraje }} km registrados</p>
+
+<dl class="ficha">
+  <div><dt>Mantenimientos</dt><dd>{{ n_mant }}</dd></div>
+  <div><dt>Reparaciones</dt><dd>{{ n_rep }}</dd></div>
+  <div><dt>Último trabajo terminado</dt><dd>{% if ultimo %}{{ ultimo.fecha_ingreso|date:"d/m/Y" }} · {{ ultimo.kilometraje_ingreso }} km{% else %}—{% endif %}</dd></div>
+  <div><dt>Total de trabajos terminados</dt><dd>{{ gastado|dinero }}</dd></div>
+</dl>
+
+<nav class="filtros" aria-label="Filtrar historial">
+  <a class="{% if not filtro %}activo{% endif %}" href="?">Todo</a>
+  <a class="{% if filtro == 'mantenimiento' %}activo{% endif %}" href="?tipo=mantenimiento">Mantenimientos</a>
+  <a class="{% if filtro == 'reparacion' %}activo{% endif %}" href="?tipo=reparacion">Reparaciones</a>
+</nav>
+
+<ol class="historial">
+{% for o in ordenes %}
+  <li class="hito">
+    <div class="hito-cab"><time datetime="{{ o.fecha_ingreso|date:'Y-m-d' }}">{{ o.fecha_ingreso|date:"d/m/Y" }}</time>
+      <span class="badge tipo-{{ o.tipo_trabajo }}">{{ o.tipo_trabajo_texto }}</span>
+      <span class="badge e-{{ o.estado }}">{{ o.get_estado_display }}</span>
+      <span class="km">{{ o.kilometraje_ingreso }} km</span></div>
+    <p class="hito-problema">{{ o.problema }}</p>
+    <ul class="hito-items">{% for i in o.items.all %}<li>{{ i.descripcion }}{% if i.cantidad != 1 %} <small>× {{ i.cantidad|floatformat:"-2" }}</small>{% endif %}</li>{% empty %}<li class="gris">Sin detalle cargado.</li>{% endfor %}</ul>
+    <p class="hito-pie"><b>{{ o.total|dinero }}</b>{% if o.saldo > 0 %} · saldo pendiente {{ o.saldo|dinero }}{% elif o.total %} · pagado{% endif %}
+      · <a href="{% url 'cuenta_orden' o.pk %}">Ver detalle</a></p>
+  </li>
+{% empty %}<li class="vacio">No hay trabajos {% if filtro %}de este tipo {% endif %}registrados para este vehículo.</li>
+{% endfor %}
+</ol>
+{% endblock %}

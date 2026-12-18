@@ -1,0 +1,22 @@
+CAMBIOS DE ESTILO (solo visual)
+
+Archivos modificados:
+- taller/static/taller/estilos.css
+    * Nuevas variables de color y tipografías al comienzo.
+    * Al final, la sección "ESTÉTICA PISTÓN": letras 3D amarillas con volumen celeste,
+      franjas de seguridad, fibra de carbono azulada, bordes negros con sombra,
+      engranajes girando en la portada y animaciones suaves.
+    * Arreglo visual: en celular la ficha de una orden se salía de la pantalla.
+- taller/templates/base.html, base_publica.html, orden_imprimir.html
+    * Solo cambia el link de Google Fonts (Bebas Neue, Inter, Yellowtail).
+- taller/templates/base_publica.html
+    * Un script chico al final que hace aparecer las secciones al bajar.
+      No toca formularios, datos ni rutas. Respeta "reducir movimiento".
+
+No se cambiaron vistas, modelos, URLs, formularios, textos ni pruebas.
+Las 253 pruebas automáticas pasan igual que antes (python manage.py test).
+
+Paleta:
+  Azul noche   #0D1018   Superficies #151B28 / #1E2636 / #2C3548
+  Celeste      #5B7FE0   Celeste claro #8FB0F5
+  Amarillo     #FFC21A   Hueso #EDE6D6   Óxido #B33A2E   Verde #3FAF6A

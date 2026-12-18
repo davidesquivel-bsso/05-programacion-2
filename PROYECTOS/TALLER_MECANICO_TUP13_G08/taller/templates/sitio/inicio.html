@@ -1,0 +1,78 @@
+{% extends "base_publica.html" %}
+{% block title %}{{ TALLER_NOMBRE }} · Mecánica, suspensión y dirección{% endblock %}
+{% block cuerpo %}
+<main id="contenido">
+  {% include "_mensajes.html" %}
+  <section class="hero">
+    <div class="contenedor">
+      <h1>Tu auto en manos de mecánicos que te explican qué le pasa</h1>
+      <p class="hero-sub">Diagnóstico claro, presupuesto que aprobás vos y seguimiento de la reparación desde tu celular.</p>
+      <a class="btn" href="{% url 'pedir_turno' %}">Pedir turno de diagnóstico</a>
+    </div>
+    <div class="contenedor hero-cards">
+      {% for titulo, texto in ventajas %}<article class="hero-card"><h2>{{ titulo }}</h2><p>{{ texto }}</p></article>{% endfor %}
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor intro-doble">
+      <p class="sobretitulo">Quiénes somos</p>
+      <div>
+        <h2 class="grande">Un taller pensado para que <span class="amarillo">sepas siempre qué pasa con tu vehículo</span>, sin vueltas ni sorpresas.</h2>
+        <hr class="regla">
+        <p class="suave">Trabajamos con diagnóstico previo, te pasamos el presupuesto antes de empezar y te avisamos en cada etapa: diagnóstico, búsqueda de repuestos, reparación y entrega.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor centrado">
+      <p class="sobretitulo">Nuestros servicios</p>
+      <h2 class="grande">Todo lo que tu vehículo necesita, en un solo lugar</h2>
+      <p class="suave">Desde el mantenimiento de todos los días hasta reparaciones mayores.</p>
+    </div>
+    <div class="contenedor grilla-servicios">
+      {% for s in servicios %}
+      <a class="tarjeta-servicio srv-{{ s.slug }}" href="{% url 'servicio_detalle' s.slug %}">
+        <span class="num-srv">{{ s.numero }}.</span>
+        <span class="srv-pie"><strong>{{ s.nombre }}</strong><span class="mas">Ver detalle <i aria-hidden="true">→</i></span></span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if destacados %}
+  <section class="seccion">
+    <div class="contenedor">
+      <p class="sobretitulo">Tienda</p>
+      <h2 class="grande">Repuestos, cubiertas, aceites y accesorios</h2>
+      <p class="suave">Comprá online y retirá en el taller, o pedí el envío a tu domicilio.</p>
+      <div class="grilla-productos">{% for p in destacados %}{% include "tienda/_tarjeta.html" %}{% endfor %}</div>
+      <p class="centrado"><a class="btn contorno" href="{% url 'tienda' %}">Ver toda la tienda</a></p>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="cta-banda">
+    <div class="contenedor">
+      <h2 class="grande">¿No sabés qué le pasa a tu auto?</h2>
+      <p>Reservá un turno de diagnóstico y te lo contamos con claridad.</p>
+      <a class="btn" href="{% url 'pedir_turno' %}">Pedir turno</a>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor dos-bloques">
+      <div>
+        <p class="sobretitulo">Seguimiento online</p>
+        <h2 class="grande">Mirá en qué fase está tu reparación</h2>
+        <p class="suave">Con el código de tu comprobante ves si tu auto está en diagnóstico, buscando repuestos, en reparación o listo para retirar. No hace falta registrarse.</p>
+        <a class="btn contorno" href="{% url 'seguimiento_buscar' %}">Consultar mi código</a>
+      </div>
+      <ol class="mini-fases" aria-label="Fases de una reparación">
+        <li><b>1</b> Diagnóstico</li><li><b>2</b> Búsqueda de repuestos</li><li><b>3</b> En reparación</li><li><b>4</b> Finalizado</li>
+      </ol>
+    </div>
+  </section>
+</main>
+{% endblock %}

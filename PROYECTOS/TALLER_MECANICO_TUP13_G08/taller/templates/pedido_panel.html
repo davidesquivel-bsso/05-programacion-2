@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}Pedido {{ pedido.codigo }}{% endblock %}
+{% block content %}
+<header class="cabecera">
+  <div><h1><span class="codigo">{{ pedido.codigo }}</span> <span class="badge ped-{{ pedido.estado }}">{{ pedido.estado_texto }}</span></h1>
+    <p class="sub">{{ pedido.nombre }} · {{ pedido.creado|date:"d/m/Y H:i" }}</p></div>
+  <div class="botonera"><a class="btn sec" href="{% url 'facturar' 'pedido' pedido.pk %}">Facturar</a>
+  <a class="btn sec" href="{% url 'pedido_lista' %}">Volver a pedidos</a></div>
+</header>
+
+{% if pedido.acciones %}
+<div class="botonera">
+  {% for estado, texto in pedido.acciones %}
+  <form method="post" action="{% url 'pedido_accion' pedido.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="{{ estado }}">
+    <button class="btn {% if estado == 'cancelado' %}sec{% endif %}" type="submit">{{ texto }}</button></form>
+  {% endfor %}
+</div>
+{% if pedido.estado == 'pendiente' and pedido.metodo_pago == 'transferencia' %}<p class="alerta">{% if pedido.comprobante %}El cliente subió un comprobante. Verificá la transferencia de {{ pedido.total|dinero }} en tu cuenta y tocá «Confirmar pago».{% else %}Esperando la transferencia de {{ pedido.total|dinero }}. Cuando la veas en tu cuenta, tocá «Confirmar pago».{% endif %}</p>{% endif %}
+{% endif %}
+{% if pedido.comprobante %}
+<p class="enlace-publico">Comprobante de transferencia (cargado el {{ pedido.comprobante_en|date:"d/m/Y H:i" }}):
+  <a class="btn sec" href="{% url 'pedido_comprobante_ver' pedido.pk %}" target="_blank" rel="noopener">Ver comprobante</a></p>
+{% endif %}
+
+<dl class="ficha">
+  <div><dt>Teléfono</dt><dd>{{ pedido.telefono }}</dd></div>
+  {% if pedido.email %}<div><dt>Email</dt><dd>{{ pedido.email }}</dd></div>{% endif %}
+  <div><dt>Entrega</dt><dd>{{ pedido.get_entrega_display }}{% if pedido.entrega == 'envio' %}: {{ pedido.direccion }}, {{ pedido.localidad }}{% endif %}</dd></div>
+  <div><dt>Forma de pago</dt><dd>{{ pedido.get_metodo_pago_display }}</dd></div>
+  <div><dt>Pagado</dt><dd>{% if pedido.pagado_en %}{{ pedido.pagado_en|date:"d/m/Y H:i" }}{% else %}Todavía no{% endif %}</dd></div>
+  <div><dt>Avisos por WhatsApp</dt><dd>{% if pedido.avisar_whatsapp %}Sí{% else %}No{% endif %}</dd></div>
+</dl>
+{% if pedido.notas %}<p class="destacado">Aclaraciones del cliente: {{ pedido.notas }}</p>{% endif %}
+
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Producto</th><th scope="col" class="der">Cant.</th><th scope="col" class="der">Precio</th><th scope="col" class="der">Subtotal</th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.descripcion }} <span class="patente">{{ i.repuesto.codigo }}</span></td><td class="der">{{ i.cantidad }}</td><td class="der">{{ i.precio_unitario|dinero }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>{% endfor %}
+    {% if pedido.costo_envio %}<tr><td>Envío a domicilio</td><td></td><td></td><td class="der">{{ pedido.costo_envio|dinero }}</td></tr>{% endif %}</tbody>
+  <tfoot><tr><th colspan="3" class="der">Total</th><th class="der">{{ pedido.total|dinero }}</th></tr></tfoot>
+</table></div>
+<p class="enlace-publico">Seguimiento del cliente: <a href="{{ pedido.url_publica }}" target="_blank" rel="noopener">{{ pedido.url_publica }}</a></p>
+{% endblock %}

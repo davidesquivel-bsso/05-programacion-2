@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ orden.codigo }} · productos{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>{{ orden.codigo }} · {{ orden.proveedor.nombre }}</h1><a class="btn sec" href="{{ orden.get_absolute_url }}">Volver</a></header>
+<form method="post" class="formulario ancho">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+  <div class="fila-campos">
+    <div class="campo"><label for="{{ form.fecha.id_for_label }}">{{ form.fecha.label }}</label>{{ form.fecha }}{% for e in form.fecha.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+  </div>
+  <h2>Productos a pedir</h2>
+  {{ lineas.management_form }}
+  {% for e in lineas.non_form_errors %}<p class="error">{{ e }}</p>{% endfor %}
+  <div class="tabla-wrap"><table class="tabla lineas">
+    <thead><tr><th scope="col">Producto</th><th scope="col">Cantidad</th><th scope="col">Costo unitario</th></tr></thead>
+    <tbody>{% for l in lineas %}<tr>
+      <td>{{ l.repuesto }}{% for e in l.repuesto.errors %}<p class="error">{{ e }}</p>{% endfor %}</td>
+      <td>{{ l.cantidad }}{% for e in l.cantidad.errors %}<p class="error">{{ e }}</p>{% endfor %}</td>
+      <td>{{ l.costo }}{% for e in l.costo.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="nota">Para sacar un producto, dejalo en «— elegí —». Si no completás el costo, se usa el último precio de costo del producto.</p>
+  <div class="campo"><label for="{{ form.notas.id_for_label }}">{{ form.notas.label }}</label>{{ form.notas }}</div>
+  <div class="botonera"><button class="btn" type="submit">Guardar orden</button><a class="btn sec" href="{{ orden.get_absolute_url }}">Cancelar</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}Recibir {{ orden.codigo }}{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Registrar recepción · {{ orden.codigo }}</h1><a class="btn sec" href="{{ orden.get_absolute_url }}">Volver</a></header>
+<p class="nota">Poné cuántas unidades llegaron de cada producto (podés recibir solo una parte). Se suman al stock y queda un ingreso con el remito.</p>
+<form method="post" class="formulario ancho">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+  <div class="tabla-wrap"><table class="tabla">
+    <thead><tr><th scope="col">Producto</th><th scope="col" class="der">Pedido</th><th scope="col" class="der">Falta recibir</th><th scope="col">Llegó</th></tr></thead>
+    <tbody>{% for i in items %}<tr><td>{{ i.repuesto.nombre }}</td><td class="der">{{ i.cantidad }}</td><td class="der">{{ i.pendiente }}</td>
+      <td><input type="number" name="cant_{{ i.pk }}" min="0" max="{{ i.pendiente }}" value="{{ i.pendiente }}" aria-label="Unidades recibidas de {{ i.repuesto.nombre }}"></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="fila-campos">
+    {% for field in form.visible_fields %}{% if field.name == 'fecha' or field.name == 'remito' %}
+    <div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endif %}{% endfor %}
+  </div>
+  <div class="campo check">{{ form.actualizar_costo }}<label for="{{ form.actualizar_costo.id_for_label }}">{{ form.actualizar_costo.label }}</label></div>
+  <div class="campo check">{{ form.registrar_gasto }}<label for="{{ form.registrar_gasto.id_for_label }}">{{ form.registrar_gasto.label }}</label></div>
+  <div class="campo"><label for="{{ form.metodo.id_for_label }}">{{ form.metodo.label }} (si registrás el gasto)</label>{{ form.metodo }}</div>
+  <div class="botonera"><button class="btn" type="submit">Registrar recepción</button><a class="btn sec" href="{{ orden.get_absolute_url }}">Cancelar</a></div>
+</form>
+{% endblock %}

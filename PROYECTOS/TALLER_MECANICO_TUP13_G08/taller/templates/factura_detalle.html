@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}{{ c.nombre_completo }}{% endblock %}
+{% block content %}
+<header class="cabecera">
+  <div><h1>{{ c.nombre_completo }} <span class="badge {% if c.autorizado %}e-finalizado{% elif c.estado == 'rechazado' %}e-cancelado{% else %}e-diagnostico{% endif %}">{{ c.get_estado_display }}{% if c.autorizado and c.anulado %} · anulada{% endif %}</span></h1>
+    <p class="sub">{{ c.fecha|date:"d/m/Y" }} · {{ c.receptor_nombre }} · {{ c.total|dinero }}</p></div>
+  <div class="botonera">
+    {% if c.autorizado %}<a class="btn" href="{% url 'factura_pdf' c.pk %}" target="_blank" rel="noopener">Ver PDF</a>{% endif %}
+    <a class="btn sec" href="{% url 'factura_lista' %}">Volver</a>
+  </div>
+</header>
+{% if c.simulado %}<p class="alerta">Comprobante <strong>simulado</strong>: no fue enviado a ARCA y no tiene validez fiscal.</p>
+{% elif c.entorno == 'homologacion' %}<p class="alerta">Comprobante de <strong>prueba</strong> (homologación): sin validez fiscal.</p>{% endif %}
+{% if c.estado == 'incierto' %}<div class="alerta"><p>{{ c.observaciones }}</p>
+  <form method="post" action="{% url 'factura_verificar' c.pk %}">{% csrf_token %}<button class="btn" type="submit">Verificar con ARCA</button></form></div>
+{% elif c.estado == 'rechazado' %}<div class="alerta"><strong>ARCA no autorizó el comprobante:</strong><pre class="pre">{{ c.observaciones }}</pre></div>{% endif %}
+<dl class="ficha">
+  <div><dt>Cliente</dt><dd>{{ c.receptor_nombre }}</dd></div>
+  <div><dt>Documento</dt><dd>{% if c.receptor_doc_tipo == '99' %}Consumidor final{% else %}{{ c.receptor_doc_nro }}{% endif %}</dd></div>
+  <div><dt>Origen</dt><dd>{% if c.orden %}<a href="{% url 'orden_detalle' c.orden.pk %}">Orden {{ c.orden.codigo }}</a>{% elif c.pedido %}<a href="{% url 'pedido_panel' c.pedido.pk %}">Pedido {{ c.pedido.codigo }}</a>{% else %}-{% endif %}</dd></div>
+  {% if c.asociado %}<div><dt>Anula a</dt><dd><a href="{{ c.asociado.get_absolute_url }}">{{ c.asociado.nombre_completo }}</a></dd></div>{% endif %}
+  {% if c.cae %}<div><dt>CAE</dt><dd>{{ c.cae }}</dd></div><div><dt>Vence</dt><dd>{{ c.cae_vencimiento|date:"d/m/Y" }}</dd></div>{% endif %}
+  {% if c.letra != 'C' %}<div><dt>Neto</dt><dd>{{ c.neto|dinero }}</dd></div><div><dt>IVA</dt><dd>{{ c.iva|dinero }}</dd></div>{% endif %}
+  <div><dt>Total</dt><dd>{{ c.total|dinero }}</dd></div>
+</dl>
+<h2>Detalle</h2>
+<div class="tabla-wrap"><table class="tabla"><thead><tr><th scope="col">Descripción</th><th scope="col" class="der">Cant.</th><th scope="col" class="der">Subtotal</th></tr></thead>
+<tbody>{% for i in c.items %}<tr><td>{{ i.descripcion }}</td><td class="der">{{ i.cantidad }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>{% endfor %}</tbody></table></div>
+{% if c.autorizado %}
+<div class="botonera">
+  <form method="post" action="{% url 'factura_mail' c.pk %}" class="mail-form" style="display:flex;gap:.5rem;align-items:center">{% csrf_token %}
+    <input type="email" name="email" value="{{ email }}" placeholder="email del cliente" aria-label="Email del cliente">
+    <button class="btn sec" type="submit">Enviar por mail</button></form>
+  {% if puede_anular %}<form method="post" action="{% url 'factura_anular' c.pk %}" onsubmit="return confirm('Se emite una nota de crédito por el total de esta factura. ¿Continuar?')">{% csrf_token %}
+    <button class="btn peligro" type="submit">Anular con nota de crédito</button></form>{% endif %}
+</div>
+{% endif %}
+{% if notas %}<h2>Notas de crédito</h2><ul>{% for n in notas %}<li><a href="{{ n.get_absolute_url }}">{{ n.nombre_completo }}</a> · {{ n.get_estado_display }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

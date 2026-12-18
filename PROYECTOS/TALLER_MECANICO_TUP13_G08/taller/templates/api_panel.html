@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}API e integraciones{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>API e integraciones</h1><a class="btn sec" href="{% url 'api_docs' %}">Documentación</a></header>
+<p class="nota">Desde acá otros sistemas (contabilidad, lista de precios de un proveedor, una tienda externa…) pueden leer y cargar datos del taller, y el taller les avisa cuando pasa algo. Una clave da acceso a <b>datos personales de tus clientes</b>: tratala como una contraseña.</p>
+
+{% if clave_nueva %}<div class="destacado ok" role="alert"><p><b>Clave creada.</b> Copiala ahora: <b>no se vuelve a mostrar</b>.</p>
+  <p><code id="clave-nueva" style="user-select:all;word-break:break-all">{{ clave_nueva }}</code></p></div>{% endif %}
+
+<h2>Claves de acceso</h2>
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Nombre</th><th scope="col">Clave</th><th scope="col">Permiso</th><th scope="col">Último uso</th><th scope="col">Estado</th><th scope="col"></th></tr></thead>
+  <tbody>{% for c in claves %}<tr>
+    <td>{{ c.nombre }}</td><td><code>{{ c.prefijo }}…</code></td><td>{{ c.get_permiso_display }}</td>
+    <td>{% if c.ultimo_uso %}{{ c.ultimo_uso|date:"d/m/Y H:i" }}{% else %}Nunca{% endif %}</td>
+    <td>{% if c.activa %}<span class="badge e-finalizado">Activa</span>{% else %}<span class="badge e-cancelado">Revocada</span>{% endif %}</td>
+    <td class="acciones">
+      <form method="post" action="{% url 'clave_accion' c.pk %}">{% csrf_token %}<button class="btn chico sec" type="submit">{% if c.activa %}Revocar{% else %}Reactivar{% endif %}</button></form>
+      <form method="post" action="{% url 'clave_accion' c.pk %}" onsubmit="return confirm('¿Eliminar esta clave?')">{% csrf_token %}<input type="hidden" name="accion" value="eliminar"><button class="btn chico peligro" type="submit">Eliminar</button></form>
+    </td></tr>{% empty %}<tr><td colspan="6" class="vacio">Todavía no hay claves.</td></tr>{% endfor %}</tbody>
+</table></div>
+<form method="post" class="formulario en-linea">{% csrf_token %}
+  <h3>Crear una clave</h3>
+  {% for field in form %}<div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endfor %}
+  <div class="botonera"><button class="btn" type="submit">Crear clave</button></div>
+</form>
+
+<h2>Avisos automáticos (webhooks)</h2>
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Nombre</th><th scope="col">Dirección</th><th scope="col">Eventos</th><th scope="col">Estado</th></tr></thead>
+  <tbody>{% for h in hooks %}<tr>
+    <td><a href="{% url 'webhook_detalle' h.pk %}">{{ h.nombre }}</a></td><td>{{ h.url }}</td>
+    <td>{% if h.eventos %}{{ h.eventos|join:", " }}{% else %}Todos{% endif %}</td>
+    <td>{% if h.activo %}<span class="badge e-finalizado">Activo</span>{% else %}<span class="badge e-cancelado">Pausado</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="vacio">Todavía no hay avisos configurados.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p><a class="btn" href="{% url 'webhook_crear' %}">Nuevo aviso automático</a></p>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Documentación de la API{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Documentación de la API</h1><a class="btn sec" href="{% url 'api_panel' %}">Volver</a></header>
+<h2>Cómo se usa</h2>
+<p>Todas las rutas cuelgan de <code>{{ request.scheme }}://{{ request.get_host }}/api/v1/</code>. Se envía la clave en la cabecera <code>Authorization</code> y se responde JSON (importes como texto, fechas ISO 8601).</p>
+<pre class="pre">curl -H "Authorization: Bearer tk_XXXXXXXX" \
+  "{{ request.scheme }}://{{ request.get_host }}/api/v1/repuestos/?bajo_stock=1"
+
+curl -X POST -H "Authorization: Bearer tk_XXXXXXXX" -H "Content-Type: application/json" \
+  -d '{"items":[{"codigo":"R1","precio_venta":"5400.00"}]}' \
+  "{{ request.scheme }}://{{ request.get_host }}/api/v1/repuestos/precios/"</pre>
+<ul>
+  <li><b>Listas:</b> <code>{"total":…, "pagina":1, "por_pagina":50, "resultados":[…]}</code>. Usá <code>?pagina=</code> y <code>?por_pagina=</code> (máx. 200).</li>
+  <li><b>Errores:</b> <code>{"error":{"codigo":"…","mensaje":"…","detalles":…}}</code> con estados 400, 401 (clave), 403 (clave de solo lectura), 404, 409, 422 (datos inválidos) o 429 (límite de pedidos por minuto).</li>
+  <li><b>Lotes</b> (precios e ingresos): son «todo o nada»; si una línea falla no se cambia nada y el error indica cuál.</li>
+</ul>
+<h2>Endpoints</h2>
+<div class="tabla-wrap"><table class="tabla"><thead><tr><th scope="col">Método</th><th scope="col">Ruta</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>{% for m, r, d in endpoints %}<tr><td><b>{{ m }}</b></td><td><code>{{ r }}</code></td><td>{{ d }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="nota">Los <b>POST</b> necesitan una clave de «Lectura y escritura». Cambiar la fase de una orden o el estado de un pedido por la API avisa al cliente igual que desde el panel.</p>
+
+<h2>Avisos automáticos (webhooks)</h2>
+<p>El taller hace un <code>POST</code> con JSON a la dirección que configures, en estos eventos:</p>
+<ul>{% for k, v in eventos %}<li><code>{{ k }}</code>: {{ v }}</li>{% endfor %}</ul>
+<p>Cuerpo: <code>{"id":"evt_…","evento":"orden.estado","creado":"…","datos":{…}}</code>. Tu sistema tiene que responder con un código 2xx; si no, se reintenta (a los 15 s y a los 2 min) y queda registrado.</p>
+<h3>Verificar la firma</h3>
+<p>Cada aviso trae <code>X-Taller-Firma: t=&lt;segundos&gt;,v1=&lt;hex&gt;</code>. Calculá <code>HMAC-SHA256(secreto, t + "." + cuerpo_sin_modificar)</code>, compará con <code>v1</code> y rechazá si <code>t</code> tiene más de 5 minutos.</p>
+<pre class="pre">import hmac, hashlib, time
+
+def verificar(secreto, cuerpo_bytes, cabecera):
+    partes = dict(p.split("=", 1) for p in cabecera.split(","))
+    if abs(time.time() - int(partes["t"])) &gt; 300:
+        return False
+    esperado = hmac.new(secreto.encode(), partes["t"].encode() + b"." + cuerpo_bytes, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(esperado, partes["v1"])</pre>
+<p class="nota">Los avisos solo salen a direcciones <b>https públicas</b>. Pueden llegar repetidos (reintentos o reenvíos manuales): usá el <code>id</code> para no procesar dos veces el mismo.</p>
+{% endblock %}
