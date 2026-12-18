@@ -1,0 +1,34 @@
+{% load static taller_extras %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orden {{ orden.codigo }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'taller/estilos.css' %}">
+</head>
+<body class="impresion">
+<div class="hoja">
+  <header><h1>{{ TALLER_NOMBRE }}</h1><p>{{ TALLER_DIRECCION }} {% if TALLER_TELEFONO %}· Tel. {{ TALLER_TELEFONO }}{% endif %}</p></header>
+  <h2>Comprobante de ingreso</h2>
+  <div class="cod-qr">
+    <div><p class="gris">Código de seguimiento</p><p class="codigo grande">{{ orden.codigo }}</p>
+      <p>Consultá el estado en <b>{{ orden.url_publica }}</b> o escaneá el código QR.</p></div>
+    <div class="qr" role="img" aria-label="Código QR de seguimiento">{{ qr|safe }}</div>
+  </div>
+  <dl class="ficha">
+    <div><dt>Fecha de ingreso</dt><dd>{{ orden.fecha_ingreso|date:"d/m/Y H:i" }}</dd></div>
+    <div><dt>Cliente</dt><dd>{{ orden.vehiculo.cliente.nombre_completo }}</dd></div>
+    <div><dt>Teléfono</dt><dd>{{ orden.vehiculo.cliente.telefono }}</dd></div>
+    <div><dt>Vehículo</dt><dd>{{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }} · {{ orden.vehiculo.patente }}</dd></div>
+    <div><dt>Kilometraje</dt><dd>{{ orden.kilometraje_ingreso }} km</dd></div>
+    <div><dt>Entrega estimada</dt><dd>{{ orden.fecha_estimada|date:"d/m/Y"|default:"A confirmar" }}</dd></div>
+  </dl>
+  <h3>Problema informado</h3><p>{{ orden.problema }}</p>
+  {% if items %}
+  <h3>Detalle</h3>
+  <table class="tabla"><thead><tr><th>Concepto</th><th class="der">Cant.</th><th class="der">Precio</th><th class="der">Subtotal</th></tr></thead><tbody>
+  {% for i in items %}<tr><td>{{ i.descripcion }}</td><td class="der">{{ i.cantidad|floatformat:"-2" }}</td><td class="der">{{ i.precio_unitario|dinero }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>{% endfor %}
+  </tbody><tfoot><tr><th colspan="3" class="der">Total</th><th class="der">{{ orden.total|dinero }}</th></tr></tfoot></table>
+  {% endif %}
+  <div class="firmas"><span>Firma del cliente</span><span>Firma del taller</span></div>
+  <p class="no-imprimir"><button class="btn" onclick="window.print()">Imprimir</button></p>
+</div>
+</body></html>

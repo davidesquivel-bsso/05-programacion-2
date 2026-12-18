@@ -1,0 +1,33 @@
+{% extends "base_publica.html" %}
+{% block title %}Tienda · {{ TALLER_NOMBRE }}{% endblock %}
+{% block descripcion %}Tienda de {{ TALLER_NOMBRE }}: repuestos, cubiertas, aceites y accesorios para tu auto. Retiro en el taller o envío a domicilio.{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Tienda" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido" class="contenedor tienda">
+  {% include "_mensajes.html" %}
+  <p class="suave">Repuestos, cubiertas, aceites y accesorios. Retirás en el taller o te lo enviamos.</p>
+  <form method="get" class="busqueda-tienda" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar un producto" aria-label="Buscar un producto">
+    {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+    <button class="btn" type="submit">Buscar</button>
+  </form>
+  {% if categorias %}
+  <nav class="filtros-tienda" aria-label="Categorías">
+    <a class="{% if not categoria %}activo{% endif %}" href="{% url 'tienda' %}{% if q %}?q={{ q|urlencode }}{% endif %}">Todo</a>
+    {% for valor, etiqueta, n in categorias %}<a class="{% if categoria == valor %}activo{% endif %}" href="?categoria={{ valor }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">{{ etiqueta }} ({{ n }})</a>{% endfor %}
+  </nav>
+  {% endif %}
+  {% if pagina.object_list %}
+  <div class="grilla-productos">{% for p in pagina %}{% include "tienda/_tarjeta.html" %}{% endfor %}</div>
+  {% if pagina.has_other_pages %}
+  <nav class="paginas" aria-label="Páginas">
+    {% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}{{ filtros }}">← Anterior</a>{% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}{{ filtros }}">Siguiente →</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <p class="vacio">{% if q or categoria %}No encontramos productos con ese filtro. <a href="{% url 'tienda' %}">Ver todos</a>.{% else %}Todavía no hay productos publicados. Consultanos por WhatsApp o por teléfono.{% endif %}</p>
+  {% endif %}
+</main>
+{% endblock %}

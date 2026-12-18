@@ -1,0 +1,33 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}Mi cuenta · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Mi cuenta" migas=None %}{% endblock %}
+{% block content %}
+{% include "cuenta/_cuenta_menu.html" %}
+<h2>Hola, {{ cliente.nombre }}</h2>
+
+{% if en_curso %}
+<section aria-labelledby="t-curso"><h2 id="t-curso">Reparaciones en curso</h2>
+  <ul class="tarjetas-cuenta">{% for o in en_curso %}
+    <li><a href="{% url 'cuenta_orden' o.pk %}"><b>{{ o.vehiculo.marca }} {{ o.vehiculo.modelo }}</b> · {{ o.vehiculo.patente }}</a>
+      <span class="badge e-{{ o.estado }}">{{ o.get_estado_display }}</span>
+      <small>Ingresó el {{ o.fecha_ingreso|date:"d/m/Y" }}{% if o.fecha_estimada %} · entrega estimada {{ o.fecha_estimada|date:"d/m/Y" }}{% endif %}</small>
+      {% if o.presupuesto_estado == 'pendiente' %}<small class="destacado-chico">Tenés un presupuesto para aprobar.</small>{% endif %}</li>{% endfor %}
+  </ul></section>
+{% endif %}
+
+<section aria-labelledby="t-veh"><h2 id="t-veh">Mis vehículos</h2>
+  <ul class="tarjetas-cuenta">{% for v in vehiculos %}
+    <li><a href="{% url 'cuenta_vehiculo' v.pk %}"><b>{{ v.marca }} {{ v.modelo }}</b>{% if v.anio %} {{ v.anio }}{% endif %} · {{ v.patente }}</a>
+      <small>{{ v.kilometraje }} km registrados · {{ v.cantidad }} trabajo{{ v.cantidad|pluralize }} en el taller{% if v.ultimo %} · último: {{ v.ultimo.fecha_ingreso|date:"d/m/Y" }}{% endif %}</small>
+      <a class="btn chico sec" href="{% url 'cuenta_vehiculo' v.pk %}">Ver historial</a></li>
+    {% empty %}<li class="vacio">Todavía no tenés vehículos cargados.</li>{% endfor %}
+  </ul></section>
+
+{% if turnos %}<section aria-labelledby="t-tur"><h2 id="t-tur">Próximos turnos</h2>
+  <ul class="lista-simple">{% for t in turnos %}<li>{{ t.fecha_hora|date:"d/m/Y H:i" }} · {{ t.vehiculo.patente }} · {{ t.motivo }} <span class="badge t-{{ t.estado }}">{{ t.get_estado_display }}</span></li>{% endfor %}</ul></section>{% endif %}
+
+{% if compras %}<section aria-labelledby="t-comp"><h2 id="t-comp">Mis compras en la tienda</h2>
+  <ul class="lista-simple">{% for p in compras %}<li><a href="{% url 'pedido_detalle' p.codigo %}">{{ p.codigo }}</a> · {{ p.creado|date:"d/m/Y" }} · {{ p.total|dinero }} <span class="badge ped-{{ p.estado }}">{{ p.estado_texto }}</span></li>{% endfor %}</ul></section>{% endif %}
+<p><a class="btn" href="{% url 'pedir_turno' %}">Pedir un turno</a></p>
+{% endblock %}

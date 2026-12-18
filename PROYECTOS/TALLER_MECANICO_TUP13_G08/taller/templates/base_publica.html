@@ -1,0 +1,82 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ TALLER_NOMBRE }}{% endblock %}</title>
+<meta name="description" content="{% block descripcion %}{{ TALLER_NOMBRE }}: mecánica ligera, mecánica pesada, suspensión y dirección. Pedí tu turno de diagnóstico y seguí tu reparación online.{% endblock %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'taller/estilos.css' %}">
+</head>
+<body class="publica">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="nav-sitio">
+  <div class="contenedor nav-fila">
+    <a class="logo" href="{% url 'inicio' %}">{{ TALLER_NOMBRE }}</a>
+    <nav class="nav-principal" aria-label="Principal">
+      <a href="{% url 'inicio' %}" {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}>Inicio</a>
+      <a href="{% url 'nosotros' %}" {% if request.resolver_match.url_name == 'nosotros' %}aria-current="page"{% endif %}>Nosotros</a>
+      <div class="tiene-sub">
+        <a href="{% url 'servicios' %}" {% if request.resolver_match.url_name == 'servicios' or request.resolver_match.url_name == 'servicio_detalle' %}aria-current="page"{% endif %}>Servicios</a>
+        <div class="submenu">{% for s in SERVICIOS_MENU %}<a href="{% url 'servicio_detalle' s.slug %}">{{ s.nombre }}</a>{% endfor %}</div>
+      </div>
+      {% if TIENDA_ACTIVA %}<a href="{% url 'tienda' %}" {% if 'tienda' in request.resolver_match.url_name or request.resolver_match.url_name in 'carrito checkout pedido_detalle' %}aria-current="page"{% endif %}>Tienda</a>{% endif %}
+      <a href="{% url 'seguimiento_buscar' %}" {% if 'seguimiento' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Seguimiento</a>
+      <a href="{% url 'contacto' %}" {% if request.resolver_match.url_name == 'contacto' %}aria-current="page"{% endif %}>Contacto</a>
+    </nav>
+    {% if TIENDA_ACTIVA %}<a class="carrito-enlace" href="{% url 'carrito' %}" aria-label="Carrito, {{ carrito_unidades }} producto{{ carrito_unidades|pluralize }}">Carrito{% if carrito_unidades %} <span class="contador">{{ carrito_unidades }}</span>{% endif %}</a>{% endif %}
+    {% if es_cliente %}<a class="enlace-cuenta" href="{% url 'cuenta_inicio' %}">Mi cuenta</a>{% elif not user.is_authenticated %}<a class="enlace-cuenta" href="{% url 'cuenta_login' %}">Ingresar</a>{% endif %}
+    <a class="btn contorno" href="{% url 'pedir_turno' %}">Pedir turno</a>
+  </div>
+</header>
+
+{% block banner %}{% endblock %}
+
+{% block cuerpo %}
+<main id="contenido" class="contenedor caja-publica">
+  {% include "_mensajes.html" %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+
+<footer class="pie-sitio">
+  <div class="contenedor pie-grid">
+    <div>
+      <a class="logo" href="{% url 'inicio' %}">{{ TALLER_NOMBRE }}</a>
+      <p>Mecánica ligera y pesada, suspensión y dirección. Diagnóstico claro, presupuesto aprobado por vos y seguimiento online.</p>
+    </div>
+    <div>
+      <h2>Navegación</h2>
+      <ul><li><a href="{% url 'inicio' %}">Inicio</a></li><li><a href="{% url 'nosotros' %}">Nosotros</a></li><li><a href="{% url 'servicios' %}">Servicios</a></li>{% if TIENDA_ACTIVA %}<li><a href="{% url 'tienda' %}">Tienda</a></li>{% endif %}<li><a href="{% url 'seguimiento_buscar' %}">Seguimiento</a></li><li><a href="{% url 'contacto' %}">Contacto</a></li></ul>
+    </div>
+    <div>
+      <h2>Visitanos</h2>
+      <ul>
+        {% if TALLER_DIRECCION %}<li>{{ TALLER_DIRECCION }}</li>{% endif %}
+        {% if TALLER_HORARIOS %}<li>{{ TALLER_HORARIOS }}</li>{% endif %}
+        {% if TALLER_TELEFONO %}<li>Teléfono {{ TALLER_TELEFONO }}</li>{% endif %}
+        {% if TALLER_EMAIL %}<li>{{ TALLER_EMAIL }}</li>{% endif %}
+        {% if TALLER_WHATSAPP %}<li><a href="https://wa.me/{{ TALLER_WHATSAPP }}" target="_blank" rel="noopener">Escribinos por WhatsApp</a></li>{% endif %}
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor pie-base"><span>© {% now "Y" %} {{ TALLER_NOMBRE }}</span><a href="{% url 'login' %}">Ingreso del personal</a></div>
+</footer>
+<script>
+/* Solo visual: hace aparecer las secciones al bajar. No toca formularios ni datos. */
+(function () {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('anim');
+  var sel = '.seccion .contenedor > *, .grilla-servicios > *, .grilla-productos > *, .tres-cards > *, .hero-card, .paso, .caja, .grilla-razones > article, .lista-valores > li, .mini-fases > li, .tarjetas-cuenta > li, .cta-banda .contenedor > *';
+  var obs = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); } });
+  }, { threshold: .08 });
+  document.querySelectorAll(sel).forEach(function (el, i) {
+    el.classList.add('revelar'); el.style.transitionDelay = (i % 4) * 70 + 'ms'; obs.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

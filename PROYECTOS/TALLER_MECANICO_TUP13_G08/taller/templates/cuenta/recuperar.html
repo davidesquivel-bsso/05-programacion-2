@@ -1,0 +1,13 @@
+{% extends "base_publica.html" %}
+{% block title %}Recuperar contraseña · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Recuperar contraseña" migas=None %}{% endblock %}
+{% block content %}
+<form method="post" class="formulario angosto">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+  <p>Escribí el email con el que creaste tu cuenta y te mandamos un enlace para elegir una contraseña nueva.</p>
+  <div class="campo"><label for="id_email">Email</label><input type="email" name="email" id="id_email" autocomplete="email" required autofocus>
+    {% for e in form.email.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+  <button class="btn" type="submit">Enviarme el enlace</button>
+</form>
+<p class="nota"><a href="{% url 'cuenta_login' %}">Volver a ingresar</a></p>
+{% endblock %}

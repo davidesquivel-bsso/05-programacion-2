@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Solicitudes del sitio{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Solicitudes del sitio</h1></header>
+<div class="herramientas"><a class="enlace" href="?{% if not todas %}todas=1{% endif %}">{% if todas %}Ver solo las nuevas{% else %}Ver también las atendidas{% endif %}</a></div>
+{% if solicitudes %}
+<div class="tabla-wrap"><table class="tabla">
+<thead><tr><th>Fecha</th><th>Tipo</th><th>Contacto</th><th>Vehículo</th><th>Detalle</th><th></th></tr></thead>
+<tbody>
+{% for s in solicitudes %}
+<tr>
+  <td>{{ s.creado|date:"d/m/Y H:i" }}</td>
+  <td><span class="badge {% if s.tipo == 'turno' %}e-diagnostico{% else %}e-repuestos{% endif %}">{{ s.get_tipo_display }}</span>{% if s.estado == 'atendida' %} <span class="badge e-finalizado">Atendida</span>{% endif %}</td>
+  <td>{{ s.nombre }}<br><small class="gris">{{ s.telefono }}{% if s.email %} · {{ s.email }}{% endif %}</small></td>
+  <td>{% if s.patente %}{{ s.patente }}<br><small class="gris">{{ s.vehiculo }}</small>{% else %}-{% endif %}</td>
+  <td>{% if s.servicio %}<b>{{ s.servicio }}</b><br>{% endif %}{% if s.fecha_preferida %}Fecha preferida: {{ s.fecha_preferida|date:"d/m/Y" }}<br>{% endif %}{{ s.mensaje }}</td>
+  <td class="acciones">
+    {% if s.estado == 'nueva' %}
+    {% if s.tipo == 'turno' %}<form method="post" action="{% url 'solicitud_accion' s.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="turno"><button class="btn chico" type="submit">Cargar turno</button></form>{% endif %}
+    <form method="post" action="{% url 'solicitud_accion' s.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="atendida"><button class="btn chico sec" type="submit">Marcar atendida</button></form>
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<p class="vacio">No hay solicitudes pendientes.</p>{% endif %}
+{% endblock %}

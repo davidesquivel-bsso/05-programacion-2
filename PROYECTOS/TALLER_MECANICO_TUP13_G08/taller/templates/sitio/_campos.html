@@ -1,0 +1,27 @@
+{% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+{% for field in form %}
+  {% if field.name == 'web' %}
+  <div class="trampa" aria-hidden="true"><label for="{{ field.id_for_label }}">No completar</label>{{ field }}</div>
+  {% else %}
+  <div class="campo {% if field.name == 'mensaje' %}completo{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+    {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+{% endfor %}
+{% if form.marca %}<datalist id="marcas-lista">{% for m in marcas_comunes %}<option value="{{ m }}">{% endfor %}</datalist>
+<datalist id="modelos-lista"></datalist>
+{{ modelos_por_marca|json_script:"modelos-por-marca" }}
+<script>
+(function () {
+  // Al elegir la marca, el campo «Modelo» sugiere los modelos de esa marca. Todo sigue siendo texto libre.
+  var marca = document.getElementById("id_marca"), lista = document.getElementById("modelos-lista");
+  if (!marca || !lista) return;
+  var datos = JSON.parse(document.getElementById("modelos-por-marca").textContent);
+  function normal(t) { return t.trim().toLowerCase(); }
+  function actualizar() {
+    var clave = Object.keys(datos).filter(function (k) { return normal(k) === normal(marca.value); })[0];
+    lista.innerHTML = "";
+    (clave ? datos[clave] : []).forEach(function (m) { var o = document.createElement("option"); o.value = m; lista.appendChild(o); });
+  }
+  marca.addEventListener("input", actualizar); marca.addEventListener("change", actualizar); actualizar();
+})();
+</script>{% endif %}

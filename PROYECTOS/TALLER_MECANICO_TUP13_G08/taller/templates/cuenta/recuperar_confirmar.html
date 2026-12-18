@@ -1,0 +1,16 @@
+{% extends "base_publica.html" %}
+{% block title %}Contraseña nueva · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Elegí tu contraseña nueva" migas=None %}{% endblock %}
+{% block content %}
+{% if validlink %}
+<form method="post" class="formulario angosto">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+  <div class="campo"><label for="id_new_password1">Contraseña nueva</label>{{ form.new_password1 }}{% for e in form.new_password1.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+  <div class="campo"><label for="id_new_password2">Repetila</label>{{ form.new_password2 }}{% for e in form.new_password2.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+  <button class="btn" type="submit">Guardar contraseña</button>
+</form>
+{% else %}
+<div class="formulario angosto"><p class="error" role="alert">Este enlace ya se usó o venció.</p>
+  <a class="btn" href="{% url 'recuperar_clave' %}">Pedir un enlace nuevo</a></div>
+{% endif %}
+{% endblock %}

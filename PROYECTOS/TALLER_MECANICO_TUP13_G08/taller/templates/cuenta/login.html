@@ -1,0 +1,15 @@
+{% extends "base_publica.html" %}
+{% block title %}Ingresar · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Mi cuenta" migas=None %}{% endblock %}
+{% block content %}
+<form method="post" class="formulario angosto">{% csrf_token %}
+  {% if form.errors %}<p class="error" role="alert">Email o contraseña incorrectos. Probá de nuevo.</p>{% endif %}
+  <div class="campo"><label for="id_username">Email</label><input type="email" name="username" id="id_username" autocomplete="username" required autofocus></div>
+  <div class="campo"><label for="id_password">Contraseña</label>{{ form.password }}</div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn" type="submit">Ingresar</button>
+</form>
+<p class="nota">¿Primera vez? <a href="{% url 'cuenta_registro' %}">Creá tu cuenta</a> con el código de una de tus reparaciones y la patente de tu vehículo.</p>
+<p class="nota"><a href="{% url 'recuperar_clave' %}">¿Olvidaste tu contraseña?</a></p>
+<p class="nota">¿Sos del taller? <a href="{% url 'login' %}">Ingreso del personal</a>.</p>
+{% endblock %}

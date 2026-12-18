@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Panel{% endblock %} · {{ TALLER_NOMBRE }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'taller/estilos.css' %}">
+</head>
+<body class="panel">
+<aside class="lateral">
+  <a class="marca" href="{% url 'dashboard' %}">{{ TALLER_NOMBRE }}</a>
+  <nav aria-label="Principal">
+    <a href="{% url 'dashboard' %}">Inicio</a>
+    <a href="{% url 'orden_lista' %}">Órdenes</a>
+    {% if es_gestion %}<a href="{% url 'turno_lista' %}">Turnos</a>
+    <a href="{% url 'solicitud_lista' %}">Solicitudes del sitio{% if solicitudes_nuevas %} <span class="contador">{{ solicitudes_nuevas }}</span>{% endif %}</a>
+    <a href="{% url 'pedido_lista' %}">Pedidos de la tienda{% if pedidos_activos %} <span class="contador">{{ pedidos_activos }}</span>{% endif %}</a>{% endif %}
+    <a href="{% url 'cliente_lista' %}">Clientes</a>
+    <a href="{% url 'vehiculo_lista' %}">Vehículos</a>
+    <a href="{% url 'servicio_lista' %}">Servicios</a>
+    <a href="{% url 'repuesto_lista' %}">Repuestos</a>
+    <a href="{% url 'inicio' %}" target="_blank" rel="noopener">Ver sitio público</a>
+    {% if es_gestion %}<a href="{% url 'compra_lista' %}">Compras</a>
+    <a href="{% url 'proveedor_lista' %}">Proveedores</a>
+    <a href="{% url 'caja' %}">Caja</a>
+    <a href="{% url 'gasto_lista' %}">Gastos</a>
+    <a href="{% url 'factura_lista' %}">Facturas</a>{% endif %}
+    {% if user.is_superuser %}<a href="{% url 'respaldo_lista' %}">Respaldos</a>
+    <a href="{% url 'api_panel' %}">API</a>{% endif %}
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administración</a>{% endif %}
+  </nav>
+  <form method="post" action="{% url 'logout' %}" class="salir">{% csrf_token %}
+    <span>{{ user.get_full_name|default:user.username }}</span>
+    <button type="submit">Cerrar sesión</button>
+  </form>
+</aside>
+<main class="contenido">
+  {% for m in messages %}<div class="aviso {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

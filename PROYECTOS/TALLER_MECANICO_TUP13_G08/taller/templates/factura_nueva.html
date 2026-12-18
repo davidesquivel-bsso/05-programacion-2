@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}Facturar{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Facturar {% if tipo == 'orden' %}orden {{ origen.codigo }}{% else %}pedido {{ origen.codigo }}{% endif %}</h1>
+  <a class="btn sec" href="{{ volver }}">Volver</a></header>
+{% if entorno == 'simulado' %}<p class="alerta">Modo <strong>simulación</strong>: la factura NO se envía a ARCA y no tiene validez fiscal. Sirve para probar el sistema. Para facturar de verdad, configurá ARCA (ver README).</p>
+{% elif entorno == 'homologacion' %}<p class="alerta">Entorno de <strong>pruebas</strong> de ARCA (homologación): las facturas no tienen validez fiscal.</p>{% endif %}
+{% if problemas %}<div class="alerta"><strong>Falta configurar ARCA:</strong><ul>{% for p in problemas %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+<p>Importe a facturar: <strong>{{ total|dinero }}</strong> (IVA incluido). Se emite {% if monotributo %}<strong>Factura C</strong> (monotributo){% else %}<strong>Factura A o B</strong> según la condición del cliente{% endif %}.</p>
+<form method="post" class="formulario">{% csrf_token %}
+  {% for field in form %}<div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+    {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endfor %}
+  <p class="nota">Estos datos solo se usan para esta factura. Para el consumidor final sin identificar elegí «Sin identificar» y dejá el documento vacío. Una vez autorizada, la factura no se puede modificar: se anula con una nota de crédito.</p>
+  <div class="botonera"><button class="btn" type="submit">Emitir factura</button><a class="btn sec" href="{{ volver }}">Cancelar</a></div>
+</form>
+{% endblock %}

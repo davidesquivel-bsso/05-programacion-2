@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>{{ titulo }}</h1>
+  <div class="botonera"><a class="btn" href="{% url 'gasto_crear' %}">Registrar gasto</a><a class="btn sec" href="{% url 'gasto_lista' %}">Ver gastos</a></div></header>
+<nav class="filtros" aria-label="Período">
+  {% if modo == 'dia' %}
+  <a href="?fecha={{ anterior|date:'Y-m-d' }}">← Día anterior</a>
+  <a class="activo" href="?fecha={{ hoy|date:'Y-m-d' }}">Hoy</a>
+  {% if hay_siguiente %}<a href="?fecha={{ siguiente|date:'Y-m-d' }}">Día siguiente →</a>{% endif %}
+  <a href="?mes={{ mes_link }}">Ver el mes completo</a>
+  {% else %}
+  <a href="?mes={{ anterior_mes }}">← Mes anterior</a>
+  {% if hay_siguiente %}<a href="?mes={{ siguiente_mes }}">Mes siguiente →</a>{% endif %}
+  <a href="?">Ver hoy</a>
+  <a href="{% url 'caja_excel' %}?mes={{ mes_link }}">Descargar Excel del mes</a>
+  {% endif %}
+</nav>
+<section class="resumen caja-resumen" aria-label="Resumen">
+  <div class="dato"><strong>{{ total_cobros|dinero }}</strong><span>Cobrado</span></div>
+  <div class="dato"><strong>{{ total_gastos|dinero }}</strong><span>Gastos</span></div>
+  <div class="dato {% if resultado < 0 %}e-diagnostico{% else %}e-finalizado{% endif %}"><strong>{{ resultado|dinero }}</strong><span>Resultado</span></div>
+</section>
+{% if medios %}<h2>Por medio de pago</h2>
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Medio</th><th scope="col" class="der">Cobrado</th><th scope="col" class="der">Gastado</th><th scope="col" class="der">Neto</th></tr></thead>
+  <tbody>{% for m in medios %}<tr><td>{{ m.medio }}</td><td class="der">{{ m.cobrado|dinero }}</td><td class="der">{{ m.gastado|dinero }}</td><td class="der">{{ m.neto|dinero }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="nota">El neto en <strong>efectivo</strong> es lo que tendría que haber en la caja física (sin contar lo que había al empezar).</p>{% endif %}
+{% if modo == 'mes' %}
+<h2>Día por día</h2>
+{% if por_dia %}<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Día</th><th scope="col" class="der">Cobrado</th><th scope="col" class="der">Gastos</th><th scope="col" class="der">Resultado</th></tr></thead>
+  <tbody>{% for d in por_dia %}<tr><td><a href="?fecha={{ d.dia|date:'Y-m-d' }}">{{ d.dia|date:"D d/m" }}</a></td><td class="der">{{ d.cobros|dinero }}</td><td class="der">{{ d.gastos|dinero }}</td><td class="der">{{ d.resultado|dinero }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="vacio">No hay movimientos en este mes.</p>{% endif %}
+{% if por_categoria %}<h2>Gastos por categoría</h2>
+<div class="tabla-wrap"><table class="tabla"><tbody>{% for cat, monto in por_categoria %}<tr><td>{{ cat }}</td><td class="der">{{ monto|dinero }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% else %}
+<h2>Cobros</h2>
+{% if cobros %}<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Hora</th><th scope="col">Concepto</th><th scope="col">Detalle</th><th scope="col">Medio</th><th scope="col" class="der">Monto</th></tr></thead>
+  <tbody>{% for c in cobros %}<tr><td>{{ c.momento|time:"H:i" }}</td><td>{{ c.concepto }}</td><td>{{ c.detalle }}</td><td>{{ c.medio }}</td><td class="der">{{ c.monto|dinero }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="vacio">No hubo cobros este día.</p>{% endif %}
+<h2>Gastos</h2>
+{% if gastos %}<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Descripción</th><th scope="col">Categoría</th><th scope="col">Medio</th><th scope="col" class="der">Monto</th></tr></thead>
+  <tbody>{% for g in gastos %}<tr><td><a href="{% url 'gasto_editar' g.pk %}">{{ g.concepto }}</a></td><td>{{ g.categoria }}</td><td>{{ g.medio }}</td><td class="der">{{ g.monto|dinero }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="vacio">No se registraron gastos este día.</p>{% endif %}
+{% endif %}
+<p class="nota">Cobrado = pagos de reparaciones + pedidos de la tienda ya pagados (los cancelados no cuentan). Los pedidos de la tienda con pago en el taller no indican el medio, por eso figuran aparte.</p>
+{% endblock %}

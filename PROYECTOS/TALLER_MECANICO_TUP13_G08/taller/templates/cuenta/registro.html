@@ -1,0 +1,16 @@
+{% extends "base_publica.html" %}
+{% block title %}Crear cuenta · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Crear mi cuenta" migas=None %}{% endblock %}
+{% block content %}
+<p class="nota">Con tu cuenta ves todo el historial de mantenimiento y reparaciones de tus vehículos. Para asegurarnos de que sea tuyo, pedimos el código de una reparación y la patente de ese auto.</p>
+<form method="post" class="formulario angosto">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+  {% for field in form %}
+  <div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+  {% endfor %}
+  <button class="btn" type="submit">Crear mi cuenta</button>
+</form>
+<p class="nota">¿Ya tenés cuenta? <a href="{% url 'cuenta_login' %}">Ingresá</a>.</p>
+{% endblock %}

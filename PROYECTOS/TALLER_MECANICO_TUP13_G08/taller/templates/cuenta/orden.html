@@ -1,0 +1,22 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}Reparación {{ orden.codigo }} · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Detalle del trabajo" migas=None %}{% endblock %}
+{% block content %}
+{% include "cuenta/_cuenta_menu.html" %}
+<p class="gris"><a href="{% url 'cuenta_vehiculo' orden.vehiculo.pk %}">← Historial de {{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }}</a></p>
+<h1 class="codigo grande">{{ orden.codigo }}</h1>
+<p class="sub">{{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }} · {{ orden.vehiculo.patente }} · ingresó el {{ orden.fecha_ingreso|date:"d/m/Y" }} con {{ orden.kilometraje_ingreso }} km
+  <span class="badge tipo-{{ orden.tipo_trabajo }}">{{ orden.tipo_trabajo_texto }}</span></p>
+{% include "_fases.html" %}
+<p><b>Problema informado:</b> {{ orden.problema }}</p>
+{% if orden.presupuesto_estado == 'pendiente' %}<p class="destacado">Tenés un presupuesto para aprobar. <a class="btn chico" href="{% url 'seguimiento_detalle' orden.codigo %}">Verlo y responder</a></p>{% endif %}
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Concepto</th><th scope="col" class="der">Cant.</th><th scope="col" class="der">Precio</th><th scope="col" class="der">Subtotal</th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.descripcion }}</td><td class="der">{{ i.cantidad|floatformat:"-2" }}</td><td class="der">{{ i.precio_unitario|dinero }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>{% empty %}<tr><td colspan="4" class="gris">Sin detalle cargado.</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><th colspan="3" class="der">Total</th><th class="der">{{ orden.total|dinero }}</th></tr></tfoot>
+</table></div>
+{% if pagos %}<h2>Pagos</h2><ul class="lista-simple">{% for p in pagos %}<li>{{ p.fecha|date:"d/m/Y" }} · {{ p.monto|dinero }} · {{ p.get_metodo_display }}</li>{% endfor %}</ul>
+<p>Saldo: <b>{{ orden.saldo|dinero }}</b></p>{% endif %}
+{% if mensajes %}<h2>Novedades del taller</h2><ul class="lista-simple">{% for m in mensajes %}<li><small>{{ m.fecha|date:"d/m/Y H:i" }}</small> {{ m.comentario }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base_publica.html" %}
+{% block title %}Revisá tu correo · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Revisá tu correo" migas=None %}{% endblock %}
+{% block content %}
+<div class="formulario angosto">
+  <p>Si el email que escribiste tiene una cuenta, en unos minutos te llega un mensaje con el enlace para elegir una contraseña nueva. El enlace dura 2 horas.</p>
+  <p class="nota">Si no te llega, mirá en «no deseados» o escribinos.</p>
+  <a class="btn" href="{% url 'cuenta_login' %}">Volver a ingresar</a>
+</div>
+{% endblock %}

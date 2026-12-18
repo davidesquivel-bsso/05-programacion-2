@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Pedido sugerido{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Pedido sugerido por stock bajo</h1><a class="btn sec" href="{% url 'compra_lista' %}">Volver</a></header>
+<p class="nota">Son los productos que están en su stock mínimo o por debajo. La cantidad sugerida deja el stock en el doble del mínimo y descuenta lo que ya hay pedido y sin recibir. Tildá lo que querés pedir: se arma una orden en borrador por proveedor.</p>
+{% if grupos %}
+<form method="post" class="formulario ancho">{% csrf_token %}
+  {% for nombre, filas in grupos %}
+  <h2>{% if nombre %}{{ nombre }}{% else %}Sin proveedor asignado{% endif %}</h2>
+  {% if not nombre %}<div class="campo"><label for="proveedor_sin">Pedírselos a</label>
+    <select name="proveedor_sin" id="proveedor_sin"><option value="">— elegí un proveedor —</option>{% for p in proveedores %}<option value="{{ p.pk }}">{{ p.nombre }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="tabla-wrap"><table class="tabla">
+    <thead><tr><th scope="col">Pedir</th><th scope="col">Producto</th><th scope="col" class="der">Stock</th><th scope="col" class="der">Mínimo</th><th scope="col" class="der">Ya pedido</th><th scope="col">Cantidad</th></tr></thead>
+    <tbody>{% for f in filas %}<tr>
+      <td><input type="checkbox" name="usar_{{ f.repuesto.pk }}" checked aria-label="Pedir {{ f.repuesto.nombre }}"></td>
+      <td>{{ f.repuesto.nombre }} <small class="gris">{{ f.repuesto.codigo }}</small></td><td class="der">{{ f.repuesto.stock }}</td><td class="der">{{ f.repuesto.stock_minimo }}</td><td class="der">{{ f.en_camino }}</td>
+      <td><input type="number" name="cant_{{ f.repuesto.pk }}" min="1" value="{{ f.sugerido }}" aria-label="Cantidad de {{ f.repuesto.nombre }}"></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endfor %}
+  <div class="botonera"><button class="btn" type="submit">Crear órdenes de compra</button></div>
+</form>
+{% else %}<p class="vacio">No hay productos por debajo del stock mínimo (o ya están pedidos). 👍</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}{{ orden.codigo }}{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>{{ orden.codigo }} <span class="badge {{ badge }}">{{ orden.get_estado_display }}</span></h1>
+  <div class="botonera">
+    <a class="btn sec" href="{% url 'compra_pdf' orden.pk %}" target="_blank" rel="noopener">Ver PDF</a>
+    {% if orden.estado == 'borrador' %}<a class="btn sec" href="{% url 'compra_editar' orden.pk %}">Modificar</a>{% endif %}
+    {% if orden.abierta and orden.items.all %}<a class="btn" href="{% url 'compra_recibir' orden.pk %}">Registrar recepción</a>{% endif %}
+  </div></header>
+<dl class="ficha">
+  <div><dt>Proveedor</dt><dd>{{ orden.proveedor.nombre }}{% if orden.proveedor.telefono %} · {{ orden.proveedor.telefono }}{% endif %}{% if orden.proveedor.email %} · {{ orden.proveedor.email }}{% endif %}</dd></div>
+  <div><dt>Fecha</dt><dd>{{ orden.fecha|date:"d/m/Y" }}</dd></div>
+  <div><dt>Total estimado</dt><dd>{{ orden.total|dinero }}</dd></div>
+</dl>
+{% if orden.notas %}<p class="nota">{{ orden.notas|linebreaksbr }}</p>{% endif %}
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Producto</th><th scope="col" class="der">Pedido</th><th scope="col" class="der">Recibido</th><th scope="col" class="der">Costo unit.</th><th scope="col" class="der">Subtotal</th></tr></thead>
+  <tbody>{% for i in orden.items.all %}<tr><td>{{ i.repuesto.nombre }} <small class="gris">{{ i.repuesto.codigo }}</small></td><td class="der">{{ i.cantidad }}</td><td class="der">{{ i.recibido }}</td><td class="der">{{ i.costo_unitario|dinero }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="vacio">Todavía no hay productos. Usá «Modificar» para cargarlos.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="botonera">
+  {% if orden.estado == 'borrador' and orden.items.all %}<form method="post" action="{% url 'compra_accion' orden.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="enviar"><button class="btn sec" type="submit">Marcar como enviada</button></form>{% endif %}
+  {% if orden.items.all and orden.abierta %}<form method="post" action="{% url 'compra_accion' orden.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="mail"><button class="btn sec" type="submit" {% if not orden.proveedor.email %}disabled title="El proveedor no tiene email"{% endif %}>Enviar por mail al proveedor</button></form>{% endif %}
+  {% if orden.estado == 'parcial' %}<form method="post" action="{% url 'compra_accion' orden.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="cerrar"><button class="btn sec" type="submit">Cerrar (no llega el resto)</button></form>{% endif %}
+  {% if orden.estado == 'borrador' or orden.estado == 'enviada' %}<form method="post" action="{% url 'compra_accion' orden.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="cancelar"><button class="btn chico peligro" type="submit" onclick="return confirm('¿Cancelar esta orden?')">Cancelar orden</button></form>{% endif %}
+</div>
+{% if not mail_configurado %}<p class="nota">El envío por mail está en modo prueba (sin servidor de correo configurado): el mail aparece en la consola del servidor y no sale. Ver README, sección «Correo».</p>{% endif %}
+{% if orden.ingresos.all %}<h2>Recepciones</h2>
+<ul class="lista-simple">{% for ing in orden.ingresos.all %}<li><a href="{{ ing.get_absolute_url }}">Ingreso del {{ ing.fecha|date:"d/m/Y" }}</a>{% if ing.remito %} · remito {{ ing.remito }}{% endif %} · {{ ing.unidades }} unidades</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

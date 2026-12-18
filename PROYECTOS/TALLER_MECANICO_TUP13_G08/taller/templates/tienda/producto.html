@@ -1,0 +1,31 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}{{ p.nombre }} · Tienda · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Tienda" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido" class="contenedor tienda">
+  {% include "_mensajes.html" %}
+  <p><a href="{% url 'tienda' %}">← Volver a la tienda</a></p>
+  <div class="detalle-producto">
+    <div class="foto-grande">{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="{{ p.nombre }}">{% else %}<span class="sin-foto">{{ p.get_categoria_display }}</span>{% endif %}</div>
+    <div>
+      <p class="producto-cat">{{ p.get_categoria_display }}</p>
+      <h1 class="grande">{{ p.nombre }}</h1>
+      <p class="precio grande-precio">{{ p.precio_venta|dinero }}</p>
+      {% if p.descripcion %}<p class="suave">{{ p.descripcion|linebreaksbr }}</p>{% endif %}
+      <p class="nota">Código {{ p.codigo }}{% if p.stock > 0 %} · {% if p.stock <= 5 %}Quedan {{ p.stock }} unidades{% else %}Hay stock{% endif %}{% endif %}</p>
+      {% if p.stock > 0 %}
+      <form method="post" action="{% url 'carrito_agregar' p.pk %}" class="agregar">{% csrf_token %}
+        <label for="cantidad">Cantidad</label>
+        <input id="cantidad" name="cantidad" type="number" min="1" max="{{ maximo }}" value="1">
+        <button class="btn" type="submit">Agregar al carrito</button>
+      </form>
+      {% else %}<p class="destacado">Sin stock por ahora. Escribinos y te avisamos cuando lo tengamos.</p>{% endif %}
+    </div>
+  </div>
+  {% if parecidos %}
+  <h2>Más de {{ p.get_categoria_display|lower }}</h2>
+  <div class="grilla-productos">{% for p in parecidos %}{% include "tienda/_tarjeta.html" %}{% endfor %}</div>
+  {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Registrar ingreso de mercadería{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Registrar ingreso de mercadería</h1>
+  <a class="btn sec" href="{% url 'ingreso_lista' %}">Ver historial</a></header>
+<p class="nota">Cada producto que cargues suma su cantidad al stock. Si mandaste un remito o factura, anotá el número para poder buscarlo después.</p>
+<form method="post" class="formulario ancho">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+  <div class="fila-campos">
+    {% for field in form.visible_fields %}{% if field.name != 'actualizar_costo' and field.name != 'notas' %}
+    <div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endif %}{% endfor %}
+  </div>
+  <h2>Productos que ingresan</h2>
+  {{ lineas.management_form }}
+  {% for e in lineas.non_form_errors %}<p class="error">{{ e }}</p>{% endfor %}
+  <div class="tabla-wrap"><table class="tabla lineas">
+    <thead><tr><th scope="col">Producto</th><th scope="col">Cantidad</th><th scope="col">Costo unitario</th></tr></thead>
+    <tbody>{% for l in lineas %}<tr>
+      <td>{{ l.repuesto }}{% for e in l.repuesto.errors %}<p class="error">{{ e }}</p>{% endfor %}</td>
+      <td>{{ l.cantidad }}{% for e in l.cantidad.errors %}<p class="error">{{ e }}</p>{% endfor %}</td>
+      <td>{{ l.costo }}{% for e in l.costo.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="nota">Si necesitás más de 6 productos, guardá este ingreso y registrá otro. Para cargas grandes usá «Importar desde Excel».</p>
+  <div class="campo check">{{ form.actualizar_costo }}<label for="{{ form.actualizar_costo.id_for_label }}">{{ form.actualizar_costo.label }}</label></div>
+  <div class="campo"><label for="{{ form.notas.id_for_label }}">{{ form.notas.label }}</label>{{ form.notas }}</div>
+  <div class="botonera"><button class="btn" type="submit">Registrar ingreso</button><a class="btn sec" href="{% url 'repuesto_lista' %}">Cancelar</a></div>
+</form>
+{% endblock %}

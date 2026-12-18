@@ -1,0 +1,40 @@
+{% extends "base_publica.html" %}
+{% block title %}{{ servicio.nombre }} · {{ TALLER_NOMBRE }}{% endblock %}
+{% block descripcion %}{{ servicio.bajada }}{% endblock %}
+{% block banner %}{% url 'servicios' as url_servicios %}{% include "_banner.html" with titulo="Detalle del servicio" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido" class="contenedor detalle-servicio">
+  <aside>
+    <div class="caja">
+      <h2>Nuestros servicios</h2>
+      <nav aria-label="Servicios">
+        {% for s in servicios %}<a class="item-lateral" href="{% url 'servicio_detalle' s.slug %}" {% if s.slug == servicio.slug %}aria-current="page"{% endif %}>{{ s.nombre }} <i aria-hidden="true">→</i></a>{% endfor %}
+      </nav>
+    </div>
+    <div class="caja caja-cta srv-{{ servicio.slug }}">
+      <h2>¿Necesitás un <span class="amarillo">turno</span>?</h2>
+      <p>Contanos qué le pasa a tu vehículo y te confirmamos día y horario.</p>
+      <a class="btn" href="{% url 'pedir_turno' %}?servicio={{ servicio.nombre|urlencode }}">Pedir turno</a>
+    </div>
+  </aside>
+  <article>
+    <div class="imagen-servicio srv-{{ servicio.slug }}" role="img" aria-label="{{ servicio.nombre }}"><span class="num-srv">{{ servicio.numero }}.</span></div>
+    <h2 class="grande">{{ servicio.titulo }}</h2>
+    <p class="suave">{{ servicio.texto }}</p>
+
+    <h3>Qué incluye</h3>
+    <ul class="checks">{% for i in servicio.incluye %}<li>{{ i }}</li>{% endfor %}</ul>
+
+    <div class="caja pasos">
+      {% for titulo, texto in servicio.pasos %}
+      <div class="paso"><span class="chip">Paso {{ forloop.counter }}</span><h3>{{ titulo }}</h3><p>{{ texto }}</p></div>
+      {% endfor %}
+    </div>
+
+    <h2>Preguntas frecuentes</h2>
+    <div class="faqs">
+      {% for pregunta, respuesta in servicio.faqs %}<details><summary>{{ pregunta }}</summary><p>{{ respuesta }}</p></details>{% endfor %}
+    </div>
+  </article>
+</main>
+{% endblock %}

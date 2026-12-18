@@ -1,0 +1,5 @@
+<nav class="menu-cuenta" aria-label="Mi cuenta">
+  <a href="{% url 'cuenta_inicio' %}">Resumen</a>
+  <a href="{% url 'cuenta_clave' %}">Cambiar contraseña</a>
+  <form method="post" action="{% url 'cuenta_salir' %}">{% csrf_token %}<button type="submit" class="enlace-boton">Cerrar sesión</button></form>
+</nav>

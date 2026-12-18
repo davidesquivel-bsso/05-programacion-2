@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Importar productos{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Importar productos desde Excel o CSV</h1><a class="btn sec" href="{% url 'repuesto_lista' %}">Volver a repuestos</a></header>
+
+{% if not analisis %}
+<p class="nota">Descargá la plantilla, completala con tus productos y subila acá. Antes de guardar nada te muestro qué va a pasar con cada fila.</p>
+<p class="botonera"><a class="btn sec" href="{% url 'importar_plantilla' 'xlsx' %}">Plantilla Excel (.xlsx)</a><a class="btn sec" href="{% url 'importar_plantilla' 'csv' %}">Plantilla CSV</a></p>
+<form method="post" enctype="multipart/form-data" class="formulario">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+  <div class="campo"><label for="{{ form.archivo.id_for_label }}">{{ form.archivo.label }}</label>{{ form.archivo }}
+    <small>Hasta 2 MB y 2000 filas. Columnas: codigo, nombre, proveedor, stock, stock_minimo, precio_costo, precio_venta, categoria, en_tienda, descripcion.</small>
+    {% for e in form.archivo.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}</div>
+  <fieldset class="campo opciones"><legend>{{ form.modo_stock.label }}</legend>
+    {% for r in form.modo_stock %}<label>{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</fieldset>
+  <div class="botonera"><button class="btn" type="submit">Revisar archivo</button></div>
+</form>
+{% else %}
+<p class="destacado">Archivo <b>{{ archivo }}</b>: {{ analisis.resumen.nuevo }} producto{{ analisis.resumen.nuevo|pluralize }} nuevo{{ analisis.resumen.nuevo|pluralize }}, {{ analisis.resumen.actualiza }} para actualizar{% if analisis.resumen.error %} y <b>{{ analisis.resumen.error }} con errores</b> (se van a omitir){% endif %}.
+  {% if analisis.tiene_stock %}{% if modo == 'sumar' %}La cantidad de cada fila se <b>suma</b> al stock y queda registrada como ingreso.{% else %}El stock de cada producto se <b>reemplaza</b> por la cantidad del archivo.{% endif %}{% else %}El archivo no tiene columna de stock: el stock no cambia.{% endif %}</p>
+{% if errores %}
+<h2>Filas con errores</h2>
+<ul class="lista-simple">{% for f in errores %}<li>Fila {{ f.n }} ({{ f.datos.codigo|default:"sin código" }}): {{ f.errores|join:"; " }}</li>{% endfor %}</ul>
+{% endif %}
+<h2>Vista previa</h2>
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Fila</th><th scope="col">Qué pasa</th><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col" class="der">Stock</th><th scope="col" class="der">Precio de venta</th></tr></thead>
+  <tbody>{% for f in previa %}<tr>
+    <td>{{ f.n }}</td>
+    <td>{% if f.accion == 'nuevo' %}<span class="badge e-finalizado">Nuevo</span>{% elif f.accion == 'actualiza' %}<span class="badge e-repuestos">Actualiza</span>{% else %}<span class="badge ped-cancelado">Error</span>{% endif %}</td>
+    <td>{{ f.datos.codigo }}</td><td>{{ f.datos.nombre|default:f.datos.nombre_actual }}</td>
+    <td class="der">{% if f.datos.stock is not None %}{% if f.datos.stock_actual is not None and modo == 'sumar' %}{{ f.datos.stock_actual }} + {{ f.datos.stock }}{% elif f.datos.stock_actual is not None %}{{ f.datos.stock_actual }} → {{ f.datos.stock }}{% else %}{{ f.datos.stock }}{% endif %}{% else %}—{% endif %}</td>
+    <td class="der">{{ f.datos.precio_venta|default:"—" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if hay_mas %}<p class="nota">Se muestran las primeras 200 filas; se importan todas.</p>{% endif %}
+<form method="post" action="{% url 'importar_confirmar' %}" class="botonera">{% csrf_token %}
+  {% if analisis.resumen.nuevo or analisis.resumen.actualiza %}<button class="btn" type="submit">Importar {{ analisis.resumen.nuevo|add:analisis.resumen.actualiza }} producto{{ analisis.resumen.nuevo|add:analisis.resumen.actualiza|pluralize }}</button>{% endif %}
+  <a class="btn sec" href="{% url 'importar' %}">Elegir otro archivo</a>
+</form>
+{% endif %}
+{% endblock %}
