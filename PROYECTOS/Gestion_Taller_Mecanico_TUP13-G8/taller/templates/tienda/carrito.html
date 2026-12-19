@@ -1,0 +1,38 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}Carrito · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Tu carrito" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido" class="contenedor tienda">
+  {% include "_mensajes.html" %}
+  {% if lineas %}
+  <form method="post">{% csrf_token %}
+    <div class="tabla-wrap"><table class="tabla">
+      <thead><tr><th scope="col">Producto</th><th scope="col" class="der">Precio</th><th scope="col">Cantidad</th><th scope="col" class="der">Subtotal</th><th scope="col"><span class="oculto">Quitar</span></th></tr></thead>
+      <tbody>
+      {% for l in lineas %}
+      <tr>
+        <td><a href="{% url 'tienda_producto' l.producto.pk %}">{{ l.producto.nombre }}</a>
+          {% if not l.alcanza %}<p class="error">{% if l.disponible %}Solo quedan {{ l.disponible }}. Bajá la cantidad.{% else %}Sin stock. Quitalo para continuar.{% endif %}</p>{% endif %}</td>
+        <td class="der">{{ l.producto.precio_venta|dinero }}</td>
+        <td><input class="cant" type="number" name="cant_{{ l.producto.pk }}" min="1" max="99" value="{{ l.cantidad }}" aria-label="Cantidad de {{ l.producto.nombre }}"></td>
+        <td class="der">{{ l.subtotal|dinero }}</td>
+        <td><button class="btn chico sec" type="submit" name="quitar_{{ l.producto.pk }}" value="1">Quitar</button></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><th colspan="3" class="der">Subtotal</th><th class="der">{{ subtotal|dinero }}</th><td></td></tr></tfoot>
+    </table></div>
+    <p class="nota">El costo de envío, si elegís recibirlo en tu domicilio, se suma en el último paso.</p>
+    <div class="botonera">
+      <button class="btn sec" type="submit">Actualizar cantidades</button>
+      <a class="btn sec" href="{% url 'tienda' %}">Seguir comprando</a>
+      {% if not hay_problemas %}<a class="btn" href="{% url 'checkout' %}">Finalizar compra</a>{% endif %}
+    </div>
+  </form>
+  {% else %}
+  <p class="vacio">Tu carrito está vacío.</p>
+  <a class="btn" href="{% url 'tienda' %}">Ir a la tienda</a>
+  {% endif %}
+</main>
+{% endblock %}

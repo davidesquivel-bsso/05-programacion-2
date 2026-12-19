@@ -1,0 +1,33 @@
+# Entorno y claves (nunca se suben)
+.env
+.env.*
+!.env.example
+credenciales*.json
+*-service-account*.json
+*.pem
+*.key
+
+# Base de datos y respaldos locales
+db.sqlite3
+*.sqlite3
+*.sqlite3-journal
+respaldos/
+backups/
+
+# Archivos subidos por usuarios (fotos, comprobantes)
+media/
+
+# Python / entorno virtual
+__pycache__/
+*.pyc
+venv/
+.venv/
+staticfiles/
+*.log
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

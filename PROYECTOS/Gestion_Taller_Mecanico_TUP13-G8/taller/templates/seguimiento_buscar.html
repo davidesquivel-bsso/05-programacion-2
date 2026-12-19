@@ -1,0 +1,13 @@
+{% extends "base_publica.html" %}
+{% block title %}Seguí tu reparación · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Seguí tu reparación" migas=None %}{% endblock %}
+{% block content %}
+<p class="suave">Ingresá el código de tu reparación (figura en el comprobante de ingreso) o el de tu pedido de la tienda. No hace falta crear una cuenta.</p>
+<form method="post" class="formulario angosto">{% csrf_token %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <div class="campo"><label for="codigo">Código de seguimiento</label>
+    <input id="codigo" name="codigo" class="entrada-codigo" placeholder="TLR-AB12CD34 o PED-AB12CD34" autocomplete="off" autocapitalize="characters" required></div>
+  <button class="btn" type="submit">Ver estado</button>
+</form>
+{% if not user.is_authenticated %}<p class="nota"><a href="{% url 'login' %}">Ingreso del personal</a></p>{% endif %}
+{% endblock %}

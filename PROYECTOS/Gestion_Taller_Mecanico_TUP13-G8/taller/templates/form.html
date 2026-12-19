@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>{{ titulo }}</h1></header>
+<form method="post" class="formulario"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+  {% for field in form %}
+  {% if field.field.widget.input_type == 'checkbox' %}
+  <div class="campo check">{{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% else %}
+  <div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+  {% endif %}
+  {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+  {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+  {% endfor %}
+  <div class="botonera"><button class="btn" type="submit">Guardar</button><a class="btn sec" href="{% url volver %}">Cancelar</a></div>
+</form>
+{% endblock %}

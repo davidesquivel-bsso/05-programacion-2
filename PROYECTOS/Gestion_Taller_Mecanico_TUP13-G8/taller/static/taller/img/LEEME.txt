@@ -1,0 +1,11 @@
+Fotos opcionales del sitio público. Si las agregás con estos nombres exactos, se usan automáticamente
+(si no están, se ve un fondo de fibra de carbono):
+
+  hero.jpg                  portada (inicio)
+  banner.jpg                franja de título de cada página
+  mecanica-ligera.jpg       tarjeta del servicio 1
+  mecanica-pesada.jpg       tarjeta del servicio 2
+  suspension-y-direccion.jpg  tarjeta del servicio 3
+  pedir-diagnostico.jpg     tarjeta del servicio 4
+
+Usá fotos propias o con licencia que te permita usarlas en tu sitio. Recomendado: JPG de 1600 px de ancho o más, livianos.

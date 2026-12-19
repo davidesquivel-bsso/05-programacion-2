@@ -1,0 +1,6 @@
+<section class="banner">
+  <div class="contenedor">
+    <h1>{{ titulo }}</h1>
+    <nav class="migas" aria-label="Ruta de navegación"><a href="{% url 'inicio' %}">Inicio</a>{% for etiqueta, enlace in migas %}<span aria-hidden="true">/</span>{% if enlace %}<a href="{{ enlace }}">{{ etiqueta }}</a>{% else %}<span>{{ etiqueta }}</span>{% endif %}{% endfor %}</nav>
+  </div>
+</section>

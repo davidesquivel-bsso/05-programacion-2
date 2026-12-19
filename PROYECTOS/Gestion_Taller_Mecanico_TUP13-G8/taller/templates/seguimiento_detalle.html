@@ -1,0 +1,43 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}Reparación {{ orden.codigo }} · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Seguimiento de tu reparación" migas=None %}{% endblock %}
+{% block content %}
+<p class="gris">Código de seguimiento</p>
+<h1 class="codigo grande">{{ orden.codigo }}</h1>
+<p class="sub">{{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }} · patente {{ orden.vehiculo.patente|patente_parcial }}</p>
+
+{% include "_fases.html" %}
+
+{% if orden.estado == 'finalizado' %}
+<p class="destacado ok">Tu vehículo está listo. Pasá a retirarlo en el horario de atención.</p>
+{% elif orden.fecha_estimada %}
+<p class="destacado">Entrega estimada: <b>{{ orden.fecha_estimada|date:"d/m/Y" }}</b></p>
+{% endif %}
+
+{% if ver_presupuesto %}
+<section class="presupuesto">
+  <h2>Presupuesto</h2>
+  <div class="tabla-wrap"><table class="tabla">
+    <thead><tr><th>Concepto</th><th class="der">Cant.</th><th class="der">Subtotal</th></tr></thead>
+    <tbody>{% for i in items %}<tr><td>{{ i.descripcion }}</td><td class="der">{{ i.cantidad|floatformat:"-2" }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><th colspan="2" class="der">Total</th><th class="der">{{ orden.total|dinero }}</th></tr></tfoot>
+  </table></div>
+  {% if orden.presupuesto_notas %}<p>{{ orden.presupuesto_notas }}</p>{% endif %}
+  {% if orden.presupuesto_estado == 'pendiente' %}
+    <p>Válido por {{ orden.presupuesto_validez_dias }} días desde que te lo enviamos. ¿Lo aprobás para que empecemos la reparación?</p>
+    <div class="botonera">
+      <form method="post" action="{% url 'seguimiento_presupuesto' orden.codigo %}">{% csrf_token %}<input type="hidden" name="accion" value="aprobar"><button class="btn" type="submit">Aprobar presupuesto</button></form>
+      <form method="post" action="{% url 'seguimiento_presupuesto' orden.codigo %}">{% csrf_token %}<input type="hidden" name="accion" value="rechazar"><button class="btn sec" type="submit">No lo acepto</button></form>
+    </div>
+  {% elif orden.presupuesto_estado == 'aprobado' %}<p class="destacado ok">Presupuesto aprobado. ¡Gracias!</p>
+  {% elif orden.presupuesto_estado == 'rechazado' %}<p class="destacado">Registramos que no aceptaste el presupuesto. El taller se va a comunicar con vos.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if mensajes %}
+<section><h2>Novedades del taller</h2>
+  <ul class="historial">{% for c in mensajes %}<li><small class="gris">{{ c.fecha|date:"d/m/Y H:i" }}</small><br>{{ c.comentario }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

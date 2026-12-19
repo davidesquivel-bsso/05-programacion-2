@@ -1,0 +1,21 @@
+{% extends "base_publica.html" %}
+{% block title %}Pedir turno · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Pedir turno de diagnóstico" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido" class="contenedor dos-bloques form-sitio">
+  <div>
+    {% include "_mensajes.html" %}
+    <form method="post" class="formulario ancho grilla-form" novalidate>{% csrf_token %}
+      {% include "sitio/_campos.html" %}
+      <button class="btn completo" type="submit">Enviar pedido de turno</button>
+    </form>
+  </div>
+  <div>
+    <h2 class="grande"><span class="amarillo">Reservá</span> tu turno en un minuto</h2>
+    <p class="suave">Completá tus datos y la fecha que te quede cómoda. Te contactamos para confirmar día y horario; el turno no queda reservado hasta que lo confirmemos.</p>
+    <h3>Cómo sigue</h3>
+    <ul class="checks"><li>Te confirmamos por teléfono o WhatsApp</li><li>Revisamos tu vehículo con scanner</li><li>Te pasamos el presupuesto para que lo apruebes</li><li>Seguís la reparación online con tu código</li></ul>
+    {% if TALLER_HORARIOS %}<p class="suave">Atendemos: {{ TALLER_HORARIOS }}.</p>{% endif %}
+  </div>
+</main>
+{% endblock %}

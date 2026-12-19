@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}{{ vehiculo.patente }}{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>{{ vehiculo.marca }} {{ vehiculo.modelo }} <small class="patente">{{ vehiculo.patente }}</small></h1>
+  {% if es_gestion %}<div class="botonera"><a class="btn sec" href="{% url 'vehiculo_editar' vehiculo.pk %}">Editar</a><a class="btn" href="{% url 'orden_crear' %}?vehiculo={{ vehiculo.pk }}">Nueva orden</a></div>{% endif %}</header>
+<dl class="ficha">
+  <div><dt>Cliente</dt><dd><a href="{{ vehiculo.cliente.get_absolute_url }}">{{ vehiculo.cliente.nombre_completo }}</a></dd></div>
+  {% if vehiculo.anio %}<div><dt>Año</dt><dd>{{ vehiculo.anio }}</dd></div>{% endif %}
+  {% if vehiculo.color %}<div><dt>Color</dt><dd>{{ vehiculo.color }}</dd></div>{% endif %}
+  <div><dt>Kilometraje</dt><dd>{{ vehiculo.kilometraje }} km</dd></div>
+</dl>
+<h2>Historial de reparaciones</h2>
+{% if ordenes %}
+<div class="tabla-wrap"><table class="tabla"><thead><tr><th>Fecha</th><th>Código</th><th>Problema</th><th>Km</th><th>Fase</th><th>Total</th></tr></thead><tbody>
+{% for o in ordenes %}<tr><td>{{ o.fecha_ingreso|date:"d/m/Y" }}</td><td><a href="{{ o.get_absolute_url }}">{{ o.codigo }}</a></td><td>{{ o.problema|truncatechars:60 }}</td><td>{{ o.kilometraje_ingreso }}</td><td><span class="badge e-{{ o.estado }}">{{ o.get_estado_display }}</span></td><td>{{ o.total|dinero }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="vacio">Este vehículo todavía no tiene reparaciones.</p>{% endif %}
+{% endblock %}

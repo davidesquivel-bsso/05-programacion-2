@@ -1,0 +1,9 @@
+<ol class="fases" aria-label="Fases de la reparación">
+  {% for f in fases %}
+  <li class="fase {{ f.situacion }}"{% if f.situacion == 'actual' %} aria-current="step"{% endif %}>
+    <span class="num">{% if f.situacion == 'hecha' or f.situacion == 'final' %}✓{% else %}{{ f.numero }}{% endif %}</span>
+    <span class="nombre">{{ f.etiqueta }}</span>
+    <span class="cuando">{% if f.situacion == 'actual' %}Ahora{% elif f.fecha %}{{ f.fecha|date:"d/m H:i" }}{% else %}Pendiente{% endif %}</span>
+  </li>
+  {% endfor %}
+</ol>

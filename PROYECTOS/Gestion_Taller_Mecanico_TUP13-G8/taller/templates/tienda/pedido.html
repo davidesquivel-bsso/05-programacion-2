@@ -1,0 +1,39 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}Pedido {{ pedido.codigo }} · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Tu pedido" migas=None %}{% endblock %}
+{% block content %}
+<p class="gris">Código del pedido</p>
+<h1 class="codigo grande">{{ pedido.codigo }}</h1>
+<p class="sub">Hecho el {{ pedido.creado|date:"d/m/Y" }} · <span class="badge ped-{{ pedido.estado }}">{{ pedido.estado_texto }}</span></p>
+
+{% if pedido.estado == 'pendiente' %}
+  {% if pedido.metodo_pago == 'transferencia' %}
+  <div class="destacado">
+    <b>Para confirmar tu pedido, transferí {{ pedido.total|dinero }}.</b>
+    {% if datos_transferencia %}<p>{{ datos_transferencia|linebreaksbr }}</p>{% endif %}
+    <p class="nota">Poné el código {{ pedido.codigo }} como referencia y avisanos por WhatsApp o teléfono. Los productos quedan reservados unos días.</p>
+  </div>
+  {% else %}
+  <p class="destacado">Tus productos están reservados. Pagás {{ pedido.total|dinero }} cuando los retirás en el taller.</p>
+  {% endif %}
+{% elif pedido.estado == 'pagado' %}<p class="destacado ok">Recibimos tu pago. Estamos preparando tu pedido.</p>
+{% elif pedido.estado == 'listo' %}<p class="destacado ok">{% if pedido.entrega == 'retiro' %}Tu pedido está listo. Pasá a retirarlo en el horario de atención.{% else %}Tu pedido salió hacia tu domicilio.{% endif %}</p>
+{% elif pedido.estado == 'entregado' %}<p class="destacado ok">Pedido entregado. ¡Gracias por tu compra!</p>
+{% else %}<p class="destacado">Este pedido fue cancelado. Si tenés dudas, escribinos.</p>{% endif %}
+
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th scope="col">Producto</th><th scope="col" class="der">Cant.</th><th scope="col" class="der">Subtotal</th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.descripcion }}</td><td class="der">{{ i.cantidad }}</td><td class="der">{{ i.subtotal|dinero }}</td></tr>{% endfor %}
+    {% if pedido.costo_envio %}<tr><td>Envío a domicilio</td><td></td><td class="der">{{ pedido.costo_envio|dinero }}</td></tr>{% endif %}</tbody>
+  <tfoot><tr><th colspan="2" class="der">Total</th><th class="der">{{ pedido.total|dinero }}</th></tr></tfoot>
+</table></div>
+
+<dl class="ficha">
+  <div><dt>Entrega</dt><dd>{{ pedido.get_entrega_display }}</dd></div>
+  <div><dt>Forma de pago</dt><dd>{{ pedido.get_metodo_pago_display }}</dd></div>
+  {% if pedido.entrega == 'retiro' and TALLER_DIRECCION %}<div><dt>Retiralo en</dt><dd>{{ TALLER_DIRECCION }}</dd></div>{% endif %}
+</dl>
+<p class="nota">Guardá este código para consultar tu pedido cuando quieras, sin necesidad de cuenta.</p>
+<p><a class="btn contorno" href="{% url 'tienda' %}">Volver a la tienda</a></p>
+{% endblock %}

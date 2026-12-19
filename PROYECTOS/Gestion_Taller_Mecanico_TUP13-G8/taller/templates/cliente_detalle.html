@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}{{ cliente.nombre_completo }}{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>{{ cliente.nombre_completo }}</h1>
+  {% if es_gestion %}<div class="botonera"><a class="btn sec" href="{% url 'cliente_editar' cliente.pk %}">Editar</a><a class="btn" href="{% url 'vehiculo_crear' %}?cliente={{ cliente.pk }}">Agregar vehículo</a></div>{% endif %}</header>
+<dl class="ficha">
+  <div><dt>Teléfono</dt><dd>{{ cliente.telefono }}</dd></div>
+  {% if cliente.email %}<div><dt>Email</dt><dd>{{ cliente.email }}</dd></div>{% endif %}
+  {% if cliente.documento %}<div><dt>Documento</dt><dd>{{ cliente.documento }}</dd></div>{% endif %}
+  {% if cliente.direccion %}<div><dt>Dirección</dt><dd>{{ cliente.direccion }}</dd></div>{% endif %}
+  <div><dt>Avisos por WhatsApp</dt><dd>{% if cliente.acepta_whatsapp %}Sí{% else %}No{% endif %}</dd></div>
+</dl>
+{% if cliente.notas %}<p class="nota">{{ cliente.notas }}</p>{% endif %}
+<h2>Vehículos</h2>
+<ul class="lista-simple">{% for v in cliente.vehiculos.all %}<li><a href="{{ v.get_absolute_url }}">{{ v.patente }}</a> {{ v.marca }} {{ v.modelo }}{% if v.anio %} {{ v.anio }}{% endif %}</li>{% empty %}<li class="vacio">Todavía no tiene vehículos cargados.</li>{% endfor %}</ul>
+<h2>Reparaciones</h2>
+<ul class="lista-simple">{% for o in ordenes %}<li><a href="{{ o.get_absolute_url }}">{{ o.codigo }}</a> {{ o.vehiculo.patente }} <span class="badge e-{{ o.estado }}">{{ o.get_estado_display }}</span> {{ o.fecha_ingreso|date:"d/m/Y" }}</li>{% empty %}<li class="vacio">Sin reparaciones registradas.</li>{% endfor %}</ul>
+{% if turnos %}<h2>Turnos</h2><ul class="lista-simple">{% for t in turnos %}<li>{{ t.fecha_hora|date:"d/m/Y H:i" }} — {{ t.motivo }} <span class="badge t-{{ t.estado }}">{{ t.get_estado_display }}</span></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load taller_extras %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<header class="cabecera"><h1>Inicio</h1>{% if es_gestion %}<a class="btn" href="{% url 'orden_crear' %}">Nueva orden</a>{% endif %}</header>
+
+<section class="resumen" aria-label="Órdenes por fase">
+  {% for e in por_estado %}
+  <a class="dato e-{{ e.valor }}" href="{% url 'orden_lista' %}?estado={{ e.valor }}"><strong>{{ e.cantidad }}</strong><span>{{ e.etiqueta }}</span></a>
+  {% endfor %}
+</section>
+
+{% if es_gestion and pedidos_activos %}<p class="alerta"><a href="{% url 'pedido_lista' %}">{{ pedidos_activos }} pedido{{ pedidos_activos|pluralize }} de la tienda por atender</a></p>{% endif %}
+
+<div class="dos-col">
+  <section>
+    <h2>Órdenes en curso</h2>
+    {% if recientes %}
+    <ul class="lista-simple">
+      {% for o in recientes %}<li><a href="{{ o.get_absolute_url }}">{{ o.codigo }}</a> {{ o.vehiculo.marca }} {{ o.vehiculo.modelo }}
+        <span class="badge e-{{ o.estado }}">{{ o.get_estado_display }}</span></li>{% endfor %}
+    </ul>
+    {% else %}<p class="vacio">No hay órdenes en curso.</p>{% endif %}
+    {% if pend_presupuesto %}<p class="alerta">{{ pend_presupuesto }} presupuesto{{ pend_presupuesto|pluralize }} esperando respuesta del cliente.</p>{% endif %}
+  </section>
+
+  <section>
+    <h2>Turnos de hoy</h2>
+    {% if turnos_hoy %}
+    <ul class="lista-simple">
+      {% for t in turnos_hoy %}<li>{{ t.fecha_hora|date:"H:i" }} — {{ t.vehiculo.marca }} {{ t.vehiculo.modelo }}, {{ t.vehiculo.cliente.nombre_completo }} ({{ t.motivo }})</li>{% endfor %}
+    </ul>
+    {% else %}<p class="vacio">No hay turnos para hoy.</p>{% endif %}
+    {% if turnos_pendientes %}<p class="alerta">{{ turnos_pendientes }} turno{{ turnos_pendientes|pluralize }} por confirmar.</p>{% endif %}
+  </section>
+</div>
+
+{% if es_gestion %}
+<div class="dos-col">
+  <section>
+    <h2>Dinero</h2>
+    <dl class="cifras">
+      <div><dt>Cobrado este mes</dt><dd>{{ ingresos_mes|dinero }}</dd></div>
+      <div><dt>Saldo pendiente de cobro</dt><dd>{{ saldo_pendiente|dinero }}</dd></div>
+    </dl>
+    {% if meses %}
+    <div class="barras" role="img" aria-label="Cobros de los últimos meses">
+      {% for m in meses %}<div class="barra"><span style="height: {{ m.alto }}%"></span><small>{{ m.mes|date:"M" }}</small><b>{{ m.total|dinero }}</b></div>{% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  <section>
+    <h2>Repuestos con poco stock</h2>
+    {% if bajo_stock %}
+    <ul class="lista-simple">{% for r in bajo_stock %}<li>{{ r.nombre }} <span class="badge e-repuestos">{{ r.stock }} en stock</span></li>{% endfor %}</ul>
+    {% else %}<p class="vacio">El stock está en orden.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

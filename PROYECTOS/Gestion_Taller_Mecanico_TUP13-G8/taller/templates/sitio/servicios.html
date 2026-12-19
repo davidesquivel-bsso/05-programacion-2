@@ -1,0 +1,23 @@
+{% extends "base_publica.html" %}
+{% block title %}Servicios · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Nuestros servicios" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido">
+  <section class="seccion">
+    <div class="contenedor centrado">
+      <p class="sobretitulo">Qué hacemos</p>
+      <h2 class="grande">Soluciones mecánicas para cada necesidad</h2>
+      <p class="suave">Elegí un servicio para ver en qué consiste y cómo trabajamos.</p>
+    </div>
+    <div class="contenedor grilla-servicios dos">
+      {% for s in servicios %}
+      <a class="tarjeta-servicio alta srv-{{ s.slug }}" href="{% url 'servicio_detalle' s.slug %}">
+        <span class="num-srv">{{ s.numero }}.</span>
+        <span class="srv-pie"><strong>{{ s.nombre }}</strong><span class="bajada">{{ s.bajada }}</span><span class="mas">Ver detalle <i aria-hidden="true">→</i></span></span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="cta-banda"><div class="contenedor"><h2 class="grande">Tu auto, revisado con claridad</h2><p>Reservá tu turno y te decimos qué necesita.</p><a class="btn" href="{% url 'pedir_turno' %}">Pedir turno</a></div></section>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base_publica.html" %}
+{% block title %}Ingresar · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Ingreso del personal" migas=None %}{% endblock %}
+{% block content %}
+<form method="post" class="formulario angosto">{% csrf_token %}
+  {% if form.errors %}<p class="error">Usuario o contraseña incorrectos. Probá de nuevo.</p>{% endif %}
+  <div class="campo"><label for="id_username">Usuario</label>{{ form.username }}</div>
+  <div class="campo"><label for="id_password">Contraseña</label>{{ form.password }}</div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn" type="submit">Ingresar</button>
+</form>
+<p class="nota">¿Sos cliente? <a href="{% url 'seguimiento_buscar' %}">Consultá el estado de tu reparación</a> con tu código.</p>
+{% endblock %}

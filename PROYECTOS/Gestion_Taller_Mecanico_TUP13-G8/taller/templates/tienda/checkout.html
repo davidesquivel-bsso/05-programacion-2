@@ -1,0 +1,52 @@
+{% extends "base_publica.html" %}
+{% load taller_extras %}
+{% block title %}Finalizar compra · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Finalizar compra" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido" class="contenedor dos-bloques form-sitio">
+  <div>
+    {% include "_mensajes.html" %}
+    <form method="post" class="formulario ancho" novalidate>{% csrf_token %}
+      {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+      {% for field in form %}
+        {% if field.name == 'web' %}
+        <div class="trampa" aria-hidden="true"><label for="{{ field.id_for_label }}">No completar</label>{{ field }}</div>
+        {% elif field.field.widget.input_type == 'radio' %}
+        <fieldset class="campo opciones" id="grupo_{{ field.name }}"><legend>{{ field.label }}</legend>{{ field }}
+          {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</fieldset>
+        {% elif field.field.widget.input_type == 'checkbox' %}
+        <div class="campo check">{{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+        {% else %}
+        <div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+        {% endif %}
+      {% endfor %}
+      <p class="nota">Con el envío a domicilio el pago es por transferencia. {% if costo_envio %}El envío cuesta {{ costo_envio|dinero }}.{% else %}El envío no tiene cargo.{% endif %}</p>
+      <button class="btn completo" type="submit">Confirmar pedido</button>
+    </form>
+  </div>
+  <aside class="caja">
+    <h2>Tu pedido</h2>
+    <ul class="lista-simple">
+      {% for l in lineas %}<li>{{ l.cantidad }} × {{ l.producto.nombre }} <span class="der-inline">{{ l.subtotal|dinero }}</span></li>{% endfor %}
+    </ul>
+    <p><b>Subtotal: {{ subtotal|dinero }}</b></p>
+    <p class="nota">Reservamos tus productos al confirmar el pedido. Podés seguirlo online con el código que te damos.</p>
+    <a href="{% url 'carrito' %}">Modificar el carrito</a>
+  </aside>
+</main>
+<script>
+  // Muestra la dirección solo si elige envío a domicilio
+  (function () {
+    var radios = document.querySelectorAll('input[name="entrega"]');
+    var campos = ['id_direccion', 'id_localidad'].map(function (id) { return document.getElementById(id); });
+    function actualizar() {
+      var envio = document.querySelector('input[name="entrega"]:checked');
+      var ver = envio && envio.value === 'envio';
+      campos.forEach(function (c) { if (c) c.closest('.campo').hidden = !ver; });
+    }
+    radios.forEach(function (r) { r.addEventListener('change', actualizar); });
+    actualizar();
+  })();
+</script>
+{% endblock %}

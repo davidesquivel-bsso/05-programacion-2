@@ -1,0 +1,31 @@
+{% extends "base_publica.html" %}
+{% block title %}Contacto · {{ TALLER_NOMBRE }}{% endblock %}
+{% block banner %}{% include "_banner.html" with titulo="Contacto" migas=None %}{% endblock %}
+{% block cuerpo %}
+<main id="contenido">
+  <section class="contenedor">
+    {% include "_mensajes.html" %}
+    <div class="tres-cards">
+      <article class="info-card"><span class="icono" aria-hidden="true">⌖</span><h2>Dónde estamos</h2><p>{{ TALLER_DIRECCION|default:"Cargá la dirección en TALLER_DIRECCION." }}</p></article>
+      <article class="info-card"><span class="icono" aria-hidden="true">✆</span><h2>Llamanos</h2><p>{{ TALLER_TELEFONO|default:"Cargá el teléfono en TALLER_TELEFONO." }}{% if TALLER_WHATSAPP %}<br><a href="https://wa.me/{{ TALLER_WHATSAPP }}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>{% endif %}</p></article>
+      <article class="info-card"><span class="icono" aria-hidden="true">✉</span><h2>Horarios y correo</h2><p>{{ TALLER_HORARIOS }}{% if TALLER_EMAIL %}<br>{{ TALLER_EMAIL }}{% endif %}</p></article>
+    </div>
+  </section>
+  <section class="seccion">
+    <div class="contenedor dos-bloques form-sitio">
+      <form method="post" class="formulario ancho grilla-form" novalidate>{% csrf_token %}
+        {% include "sitio/_campos.html" %}
+        <button class="btn completo" type="submit">Enviar consulta</button>
+      </form>
+      <div>
+        <h2 class="grande"><span class="amarillo">Hablemos.</span> Tu auto merece buen cuidado</h2>
+        <p class="suave">Escribinos si tenés una duda, querés un presupuesto o necesitás orientación antes de traer el vehículo.</p>
+        <h3>Por qué contactarnos</h3>
+        <ul class="checks"><li>Diagnóstico claro</li><li>Presupuesto antes de trabajar</li><li>Seguimiento online</li><li>Atención personalizada</li></ul>
+        <p><a class="btn contorno" href="{% url 'pedir_turno' %}">Prefiero pedir un turno</a></p>
+      </div>
+    </div>
+  </section>
+  {% if TALLER_MAPA_URL %}<iframe class="mapa" src="{{ TALLER_MAPA_URL }}" title="Mapa con la ubicación del taller" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif %}
+</main>
+{% endblock %}
